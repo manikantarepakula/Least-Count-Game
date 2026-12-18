@@ -74,6 +74,11 @@ AdMob banners/interstitials/rewarded ads and RevenueCat purchases exist only in 
 no-op on the web. Rewarded-ad flows gate real game actions (rejoining after elimination), so
 the server refuses `next_round` while an ad grant is pending — don't "simplify" that away.
 
+In-app Play rating (Dec 2026): `maybeAskForReview()` in `public/app.js` calls
+`Capacitor.Plugins.InAppReview.requestReview()` from `@capacitor-community/in-app-review`
+(8.x for Capacitor 8). That plugin has to be in the Android build; without it the check
+`isPluginAvailable('InAppReview')` is false and nothing happens.
+
 App Links verification is served from an explicit route in `server.js`, not as a file under
 `public/.well-known/`, because `express.static` ignores dotfiles. The fingerprint there is the
 Play *app signing* key, not the upload key.

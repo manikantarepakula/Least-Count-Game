@@ -10812,6 +10812,174 @@
     leaveRoom({ noAd: true, then: () => document.getElementById('btn-create').click() });
   }
 
+  // ------------------------------------------------------------------
+  // Share the result (Dec 2026).
+  //
+  // The end of a game is when people want to show off, and a brag with a
+  // link in it is the cheapest invite there is. One button on the game-over
+  // card: "I just won at Least Count! Beat me:" (or a softer line after a
+  // loss) plus a link that opens the game.
+  //
+  // Which link: a group's ?g= link when this table is a group, because it
+  // never expires and drops the friend straight at the same table. A one-off
+  // ?room= code is NOT used here: rooms close once everyone leaves, and a
+  // brag read an hour later must not lead to "room not found". Otherwise the
+  // game's own home page.
+  //
+  // Which route: the phone's share sheet in the app (Share plugin, app 1.2+,
+  // see appShareSheet), else WhatsApp through a wa.me link, which works in
+  // any browser and in older app builds with no plugin -- the same reasoning
+  // as the lobby's Invite on WhatsApp button.
+  // ------------------------------------------------------------------
+  const PUBLIC_SITE_URL = 'https://least-count-game.onrender.com/';
+
+  function gameHomeLink() {
+    // The app loads the live site, so location is the site there too. Only
+    // if it ever isn't (a bundled build: capacitor://, http://localhost) fall
+    // back to the public address -- a share must never carry a local URL.
+    try {
+      const here = new URL(window.location.href);
+      if (here.protocol === 'https:' && !/^(localhost|127\.)/.test(here.hostname)) {
+        return here.origin + '/';
+      }
+    } catch (e) { /* fall through */ }
+    return PUBLIC_SITE_URL;
+  }
+
+  function resultShareLink() {
+    const gcode = latestRoom && latestRoom.groupCode;
+    if (!gcode) return gameHomeLink();
+    const url = new URL(gameHomeLink());
+    url.searchParams.set('g', gcode);
+    return url.toString();
+  }
+
+  function resultShareText(game) {
+    const won = !!game && game.winner === myPlayerId;
+    const groupName = latestRoom && latestRoom.groupName;
+    if (won) {
+      return groupName
+        ? `I just won at Least Count with "${groupName}"! Beat me:`
+        : 'I just won at Least Count! Beat me:';
+    }
+    return 'I just played a game of Least Count. Think you can beat me?';
+  }
+
+  async function shareGameResult() {
+    const game = latestGame;
+    if (!game || !game.gameOver) return;
+    const won = game.winner === myPlayerId;
+    const line = resultShareText(game);
+    const link = resultShareLink();
+    if (await appShareSheet(line, link)) {
+      logAnalytics('result_shared', { method: 'share', won });
+      return;
+    }
+    logAnalytics('result_shared', { method: 'whatsapp', won });
+    openWhatsAppShare(`${line}\n${link}`);
+  }
+
+  // Shown on every finished game except inside a lesson: the tutorial's own
+  // game-over has its own buttons and its own message.
+  function updateShareResultButton() {
+    const btn = document.getElementById('btn-share-result');
+    if (!btn) return;
+    let lesson = false;
+    try { lesson = lessonOn(); } catch (e) { lesson = false; }
+    btn.classList.toggle('hidden', lesson);
+  }
+  (function wireShareResult() {
+    const btn = document.getElementById('btn-share-result');
+    if (btn) btn.addEventListener('click', shareGameResult);
+  })();
+
+  // ------------------------------------------------------------------
+  // Ask for a Play Store rating (Dec 2026) -- Android app only.
+  //
+  // Uses Google Play's In-App Review flow: a small Play sheet over the game,
+  // with the stars right there, so the player never leaves the app. It needs
+  // the native plugin @capacitor-community/in-app-review (Capacitor 8 ->
+  // plugin 8.x) in the Android build. Until a build with it is on Play,
+  // isPluginAvailable('InAppReview') is false and all of this does nothing,
+  // so this file can ship first.
+  //
+  // When: only on the game-over card (never during a round), and only when
+  // the player is likely happy -- they just won, or this is at least their
+  // 3rd finished game on this phone. Never in the tutorial. At most once
+  // every 4 days from our side. Google also has its own limit and may show
+  // nothing at all; the API never says whether the sheet appeared or whether
+  // they rated, by design, so we only record that we asked.
+  //
+  // The ask waits a few seconds, so the confetti and the rating count-up
+  // land first, and is dropped if the card was closed in the meantime (Play
+  // Again, Leave) -- a sheet appearing over a fresh deal would be exactly the
+  // mid-game interruption this must avoid.
+  //
+  // Website: nothing. There is no store page to rate from a browser, and the
+  // game-over card there already carries the install card.
+  // ------------------------------------------------------------------
+  const GAMES_FINISHED_KEY = 'leastcount_games_finished';
+  const REVIEW_ASKED_KEY = 'leastcount_review_asked_at';
+  const REVIEW_MIN_GAMES = 3;
+  const REVIEW_GAP_MS = 4 * 24 * 60 * 60 * 1000;
+  const REVIEW_DELAY_MS = 3000;
+  let reviewTimer = null;
+  // The game-over card can be opened twice for one game ("See final result"
+  // after the round result), so each finished game is counted once, by a
+  // fingerprint of its table, last round, winner and totals.
+  let lastCountedGameOver = '';
+
+  function countFinishedGame(game) {
+    const print = [myRoomCode, game.roundNumber, game.winner, JSON.stringify(game.scores || {})].join('|');
+    let n = 0;
+    try {
+      n = Number(localStorage.getItem(GAMES_FINISHED_KEY)) || 0;
+      if (print !== lastCountedGameOver) {
+        lastCountedGameOver = print;
+        n += 1;
+        localStorage.setItem(GAMES_FINISHED_KEY, String(n));
+      }
+    } catch (e) { n = 0; }   // private mode: no count, so only wins ask
+    return n;
+  }
+
+  function inAppReviewPlugin() {
+    const cap = window.Capacitor;
+    if (CLIENT_PLATFORM !== 'android-app' || !cap) return null;
+    if (typeof cap.isPluginAvailable !== 'function' || !cap.isPluginAvailable('InAppReview')) return null;
+    const plugin = cap.Plugins && cap.Plugins.InAppReview;
+    return plugin && typeof plugin.requestReview === 'function' ? plugin : null;
+  }
+
+  function maybeAskForReview(game) {
+    if (!game) return;
+    const gamesFinished = countFinishedGame(game);
+    clearTimeout(reviewTimer);
+    const plugin = inAppReviewPlugin();
+    if (!plugin) return;
+    let lesson = false;
+    try { lesson = lessonOn(); } catch (e) { lesson = true; }
+    if (lesson) return;
+    const won = game.winner === myPlayerId;
+    if (!won && gamesFinished < REVIEW_MIN_GAMES) return;
+    let lastAsked = 0;
+    try { lastAsked = Number(localStorage.getItem(REVIEW_ASKED_KEY)) || 0; } catch (e) { return; }
+    if (lastAsked && Date.now() - lastAsked < REVIEW_GAP_MS) return;
+    reviewTimer = setTimeout(async () => {
+      const overlay = document.getElementById('overlay-gameover');
+      if (!overlay || overlay.classList.contains('hidden')) return;   // moved on
+      if (!latestGame || !latestGame.gameOver) return;                 // new game began
+      try { localStorage.setItem(REVIEW_ASKED_KEY, String(Date.now())); } catch (e) { return; }
+      logAnalytics('review_prompt_requested', { won, games_finished: gamesFinished });
+      try {
+        await plugin.requestReview();
+      } catch (e) {
+        // Play Store missing or out of date, or no network: nothing to show.
+        console.warn('[review] in-app review failed:', e && e.message);
+      }
+    }, REVIEW_DELAY_MS);
+  }
+
   function showGameOver(game) {
     logAnalytics('game_completed', {
       player_count: latestRoom ? latestRoom.players.length : undefined,
@@ -10912,8 +11080,10 @@
     document.getElementById('btn-new-game').classList.toggle('hidden', !isHost);
     document.getElementById('gameover-hint').textContent = isHost ? '' : 'Waiting for host to start a new game...';
     document.getElementById('overlay-gameover').classList.remove('hidden');
+    updateShareResultButton();
     renderGameOverRatings();
     launchConfetti();
+    maybeAskForReview(game);
   }
 
   // Play Again against bots goes straight into the next game (Oct 2026): with
