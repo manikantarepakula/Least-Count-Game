@@ -83,6 +83,26 @@ App Links verification is served from an explicit route in `server.js`, not as a
 `public/.well-known/`, because `express.static` ignores dotfiles. The fingerprint there is the
 Play *app signing* key, not the upload key.
 
+## Festival themes
+
+Date-switched themes, by the date in India, so they turn off with no second upload.
+
+- Diwali: `isDiwali()`, `html.diwali`, 7-9 Nov 2026.
+- Christmas / New Year: `holidayPhase()` returns `'xmas'` 19-26 Dec 2026 or `'newyear'`
+  27 Dec - 2 Jan 2027; `html.holiday` plus `html.xmas` or `html.newyear`. One "snowy night"
+  look for both: artwork and night layers in `public/holiday.js`, styles in the last section
+  of `public/style.css`, pictures (Fluent Emoji, MIT) in `public/holiday/` -- sources in
+  `ASSET-CREDITS.md`.
+- **Admin test first**: `HOLIDAY_FOR_EVERYONE` (in `holidayPhase()` AND the early copy in the
+  `<head>` of `public/index.html`) is false, so the dates alone show nothing. Admins turn it
+  on for their own phone from the profile menu ("Holiday theme (test)": Off / Christmas /
+  New Year, stored as `lc_holiday_admin`). To go live for everyone, set both to true.
+
+Each theme has an early copy of its check in the `<head>` of `public/index.html` so the splash
+is themed from the first frame -- change both places together. Preview links:
+`?theme=diwali|xmas|newyear`, clear with `?theme=off`. The holiday theme changes no game
+timing; keep it that way.
+
 ## Deploy
 
 Render web service, `npm install` / `npm start`, auto-deploy on push to `main`.

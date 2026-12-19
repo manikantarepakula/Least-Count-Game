@@ -7169,3 +7169,404 @@ button.app-promo-x {
   background: transparent; border: 0; box-shadow: none; color: var(--text-muted);
   font-size: 22px; line-height: 1; border-radius: 10px;
 }
+
+
+
+/* ==========================================================================
+   CHRISTMAS AND NEW YEAR -- A SNOWY NIGHT (19 Dec 2026 - 2 Jan 2027)
+   ==========================================================================
+   On only while <html> has `holiday` plus `xmas` or `newyear` (see
+   holidayPhase in app.js and the early copy in index.html): for testing,
+   only for an admin who turns it on from the profile menu, or with
+   ?theme=xmas / ?theme=newyear; for everyone once HOLIDAY_FOR_EVERYONE is
+   set to true in both places.
+
+   Both holidays share one look: the screens become a winter night. Behind
+   Home, the groups screen, the lobby and the game, holiday.js puts
+   .hx-night (sky, moon, stars, a snowy village with warm windows, a Fluent
+   Christmas tree and snowman in the snow); snow falls gently on every
+   screen (#hx-snow). Everything in front turns to frosted glass with snow
+   settled on top. Christmas: Santa's sleigh crosses the moon; New Year:
+   fireworks over the village and a gold 2027.
+
+   Kind to everyone at the table: nothing flashes (lights and stars dim
+   slowly), decorations never take a tap, card faces, sizes and every game
+   timing are unchanged, and prefers-reduced-motion stops every animation
+   (end of this section).
+   ========================================================================== */
+html.holiday {
+  --hx-script: 'Great Vibes', 'Segoe Script', 'Brush Script MT', cursive;
+  --frost: rgba(255,255,255,0.11); --frost-hi: rgba(255,255,255,0.17); --frost-line: rgba(255,255,255,0.32);
+}
+
+/* ---- The night itself ---- */
+html.holiday #screen-landing.screen.active,
+html.holiday #screen-group.screen.active,
+html.holiday #screen-lobby.screen.active { background: #081530; isolation: isolate; }
+html.holiday #screen-game.screen.active { background: #071228; position: relative; isolation: isolate; }
+.hx-night { display: none; }
+html.holiday .hx-night {
+  display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1;
+  container-type: inline-size;
+}
+html.holiday .hx-night-sky {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(70% 40% at 82% 8%, rgba(214,228,255,0.20), rgba(214,228,255,0) 70%),
+    radial-gradient(90% 50% at 20% 30%, rgba(90,120,220,0.18), rgba(90,120,220,0) 70%),
+    linear-gradient(180deg, #050d22 0%, #0b1d45 45%, #16336a 75%, #1f4580 100%);
+}
+html.newyear .hx-night-sky {
+  background:
+    radial-gradient(80% 45% at 50% 100%, rgba(242,193,78,0.16), rgba(242,193,78,0) 70%),
+    radial-gradient(70% 40% at 82% 8%, rgba(214,228,255,0.14), rgba(214,228,255,0) 70%),
+    linear-gradient(180deg, #050a1f 0%, #0d1a44 50%, #182e66 80%, #1f3d7a 100%);
+}
+html.holiday .hx-star {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px 2px rgba(255,255,255,0.55);
+  animation: hxTwinkle 3s ease-in-out infinite;
+}
+@keyframes hxTwinkle {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 1; }
+}
+html.holiday .hx-moon {
+  position: absolute; right: 9%; top: 74px; width: 58px; height: 58px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffdf2 0%, #f6efd0 55%, #e3d7a8 100%);
+  box-shadow: 0 0 22px 8px rgba(255,240,200,0.30), 0 0 60px 20px rgba(255,240,200,0.12);
+}
+html.holiday .hx-moon::after {
+  content: ''; position: absolute; left: 24%; top: 52%; width: 9px; height: 7px; border-radius: 50%;
+  background: rgba(200,185,140,0.45); box-shadow: 12px -12px 0 -1px rgba(200,185,140,0.35);
+}
+/* Santa's sleigh crosses the sky, slowly, now and then. */
+html.holiday .hx-sleigh-path {
+  position: absolute; top: 86px; left: 0; width: 110px; color: #071226; opacity: 0;
+  animation: hxSleigh 18s linear infinite; animation-delay: 3s;
+}
+html.holiday .hx-sleigh-path svg { width: 100%; height: auto; display: block; transform: scaleX(-1); }
+@keyframes hxSleigh {
+  0%   { transform: translate(-120px, 28px) rotate(-6deg); opacity: 0; }
+  5%   { opacity: 0.95; }
+  40%  { transform: translate(calc(100cqw + 20px), -6px) rotate(-6deg); opacity: 0.95; }
+  44%, 100% { transform: translate(calc(100cqw + 130px), -14px) rotate(-6deg); opacity: 0; }
+}
+/* New Year: fireworks opening over the village, one at a time. */
+html.holiday .hx-burst {
+  position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--burst, #ffd166) 0deg 3deg, transparent 3deg 14deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 38% 48%, transparent 52%);
+  mask: radial-gradient(circle, transparent 0 34%, #000 38% 48%, transparent 52%);
+  opacity: 0; transform: scale(0.1);
+  animation: hxBurst 5.5s cubic-bezier(.2,.8,.3,1) infinite;
+}
+@keyframes hxBurst {
+  0%   { opacity: 0; transform: scale(0.1); }
+  6%   { opacity: 1; }
+  30%  { opacity: 0; transform: scale(1.35); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+html.holiday .hx-night-village { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; }
+html.holiday .hx-night-village svg { display: block; width: 100%; height: 100%; }
+html.holiday .hx-v-tree { position: absolute; left: 4%; bottom: 14px; width: 64px; height: auto; }
+html.holiday .hx-v-snowman { position: absolute; right: 4%; bottom: 14px; width: 52px; height: auto; }
+html.holiday .hx-win { animation: hxWin 4s ease-in-out infinite alternate; }
+@keyframes hxWin { 0% { opacity: 0.8; } 100% { opacity: 1; } }
+html.holiday .hx-smoke { animation: hxSmoke 4s ease-out infinite; transform-box: fill-box; }
+@keyframes hxSmoke { 0% { transform: translateY(0); opacity: 0.9; } 100% { transform: translateY(-10px); opacity: 0; } }
+html.holiday .hx-pic { display: block; pointer-events: none; -webkit-user-select: none; user-select: none; }
+
+/* Snow over every screen: one layer, under the popups (z 21 and up). */
+#hx-snow { display: none; }
+html.holiday #hx-snow { display: block; position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 20; }
+html.holiday #hx-snow i {
+  position: absolute; top: -12px; border-radius: 50%; background: #fff;
+  animation-name: hxFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+html.holiday #hx-snow i.f { opacity: 0.55; }
+html.holiday #hx-snow i.n { opacity: 0.85; box-shadow: 0 0 6px rgba(255,255,255,0.6); }
+@keyframes hxFall {
+  0%   { transform: translate3d(0, 0, 0); }
+  50%  { transform: translate3d(14px, 52vh, 0); }
+  100% { transform: translate3d(-6px, 104vh, 0); }
+}
+/* On the game screen the snow is lighter, so the cards stay clear. */
+html.holiday body.game-active #hx-snow i.n { opacity: 0.45; }
+html.holiday body.game-active #hx-snow i.f { opacity: 0.35; }
+
+/* ---- Hats: Santa's hat at Christmas, a party hat at New Year ---- */
+html.holiday .landing-wordmark { position: relative; }
+html.holiday .landing-wordmark::before {
+  content: ''; position: absolute; left: -9px; top: -15px; width: 26px; height: 22px; pointer-events: none;
+  background: var(--hx-hat) center / contain no-repeat; transform: rotate(-22deg);
+}
+html.newyear .landing-wordmark::before { left: -4px; top: -19px; width: 18px; height: 24px; }
+html.holiday .seat-chip { position: relative; }
+html.holiday .seat-chip::before {
+  content: ''; position: absolute; left: -10px; top: -15px; width: 30px; height: 25px;
+  background: var(--hx-hat) center / contain no-repeat; pointer-events: none; z-index: 2;
+  transform: rotate(-18deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35));
+}
+html.newyear .seat-chip::before { left: -6px; top: -20px; width: 22px; height: 28px; transform: rotate(-16deg); }
+
+/* ---- Home, the groups screen and the lobby: frosted glass on the night ---- */
+html.holiday #screen-landing .landing-topbar,
+html.holiday #screen-group .landing-topbar,
+html.holiday #screen-lobby .landing-topbar { background: transparent; border-bottom: 0; }
+html.holiday .landing-wordmark {
+  background: linear-gradient(180deg, #ffffff 0%, #dbe9ff 55%, #a9c4ea 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 10px rgba(190,215,255,0.55));
+}
+html.newyear .landing-wordmark { background-image: linear-gradient(180deg, #fff6d6 0%, #f2c14e 60%, #c99a2e 100%); filter: drop-shadow(0 0 10px rgba(242,193,78,0.45)); }
+html.holiday #screen-landing .landing-topbar .icon-btn,
+html.holiday #screen-landing .landing-avatar,
+html.holiday #screen-group .landing-topbar .icon-btn,
+html.holiday #screen-lobby .landing-topbar .icon-btn {
+  background: var(--frost); border: 1px solid var(--frost-line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+html.holiday #screen-landing .home-greet-hello { color: #cfe0ff; }
+html.holiday #screen-landing .home-greet-title { color: #fff; text-shadow: 0 2px 14px rgba(120,160,255,0.35); }
+html.holiday #screen-landing { --home-card: var(--frost); --home-card-hover: var(--frost-hi); --home-edge: rgba(4,10,30,0.55); }
+html.holiday #screen-landing .home-mode {
+  position: relative;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid var(--frost-line);
+  box-shadow: 0 4px 0 rgba(4,10,30,0.55), 0 12px 28px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+html.holiday #screen-landing .home-mode-sub { color: #cddbf2; }
+html.holiday #screen-landing .home-mode-chev { color: #cfe0ff; }
+/* Snow settled on top of the cards and panels. */
+html.holiday #screen-landing .home-mode::before,
+html.holiday #screen-group .mode-block::before,
+html.holiday #screen-lobby .mode-block::before {
+  content: ''; position: absolute; left: 4px; right: 4px; top: -7px; height: 14px; pointer-events: none; z-index: 1;
+  background: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%2016%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d9e8f3%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M0%2016%20L0%209%20Q6%203%2015%206%20Q24%200%2037%205%20Q48%201%2060%206%20Q72%20-1%2086%205%20Q97%202%20108%206%20Q121%200%20135%205%20Q146%201%20158%206%20Q170%200%20184%205%20Q193%203%20200%208%20L200%2016%20Q170%2012%20140%2015%20Q100%2011%2060%2015%20Q30%2012%200%2016%20Z%22%20fill%3D%22url%28%23g%29%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 1px rgba(0,0,0,0.25));
+}
+/* Icicles under each Home card. */
+html.holiday #screen-landing .home-mode::after {
+  content: ''; position: absolute; left: 14px; right: 14px; bottom: -9px; height: 10px; pointer-events: none;
+  background:
+    linear-gradient(to bottom right, rgba(220,236,255,0.85) 49%, transparent 51%) 0 0 / 7px 10px repeat-x,
+    linear-gradient(to bottom left, rgba(220,236,255,0.85) 49%, transparent 51%) 7px 0 / 7px 6px repeat-x;
+  -webkit-mask: linear-gradient(90deg, #000 0 8%, transparent 8% 14%, #000 14% 30%, transparent 30% 38%, #000 38% 61%, transparent 61% 70%, #000 70% 92%, transparent 92%);
+  mask: linear-gradient(90deg, #000 0 8%, transparent 8% 14%, #000 14% 30%, transparent 30% 38%, #000 38% 61%, transparent 61% 70%, #000 70% 92%, transparent 92%);
+  opacity: 0.9;
+}
+html.holiday #screen-landing .hx-night-village { bottom: 52px; }
+html.holiday #screen-landing .hx-night::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #eef5fc;
+}
+html.holiday #screen-landing .landing-footer-nav {
+  background: rgba(6,14,36,0.84); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255,255,255,0.12);
+}
+html.holiday #screen-group .mode-block,
+html.holiday #screen-lobby .mode-block {
+  position: relative;
+  background: var(--frost); border: 1px solid var(--frost-line);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.22);
+}
+html.holiday #screen-lobby .landing-body { padding-top: 14px; }
+html.holiday #screen-lobby .hx-night .hx-moon,
+html.holiday #screen-group .hx-night .hx-moon { display: none; }
+html.holiday #screen-lobby .hx-night-village,
+html.holiday #screen-group .hx-night-village { opacity: 0.8; }
+html.holiday #lobby-actions {
+  background: rgba(6,14,36,0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255,255,255,0.14);
+}
+
+/* ---- The Home panel: the season's pictures, countdown and invite ---- */
+.home-holiday { display: none; }
+html.holiday .home-holiday {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  margin-top: 18px; padding: 0;
+}
+html.holiday .hh-art { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 74px; }
+html.holiday .hh-art .hx-pic { width: 54px; height: 54px; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35)); }
+html.holiday .hh-art .hh-main { width: 74px; height: 74px; animation: hxBob 2.8s ease-in-out infinite alternate; }
+@keyframes hxBob { 0% { transform: translateY(0); } 100% { transform: translateY(-5px); } }
+html.holiday .hh-year {
+  margin: 2px 0 0; line-height: 1;
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 46px; letter-spacing: 6px;
+  background: linear-gradient(100deg, #b8862a 0%, #f2c14e 30%, #fff4c7 50%, #f2c14e 70%, #b8862a 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(242,193,78,0.45));
+  animation: hxShine 4s ease-in-out infinite;
+}
+@keyframes hxShine { 0% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+html.holiday .hh-count {
+  margin: 10px 0 0; padding: 5px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.3px; color: #eaf2ff;
+  background: var(--frost); border: 1px solid var(--frost-line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+html.holiday .hh-count:empty { display: none; }
+html.holiday .hh-btn {
+  width: auto; margin-top: 12px; padding: 13px 22px; font-size: 15px;
+  background: linear-gradient(180deg, #ffe08a, #f2c14e); color: #2a1a00;
+  box-shadow: 0 4px 0 #b8862a, 0 10px 24px rgba(0,0,0,0.35), 0 0 24px rgba(255,214,120,0.25);
+}
+@media (max-height: 700px) { html.holiday .hh-art { display: none; } html.holiday .hh-year { font-size: 34px; } }
+
+/* ---- The game: a table out in the snow ---- */
+html.holiday #screen-game .hx-night-village,
+html.holiday #screen-game .hx-night .hx-moon,
+html.holiday #screen-game .hx-night .hx-sleigh-path,
+html.holiday #screen-game .hx-burst { display: none; }
+html.holiday #screen-game .hx-night-sky {
+  background:
+    radial-gradient(80% 40% at 50% 40%, rgba(120,160,255,0.16), rgba(120,160,255,0) 70%),
+    linear-gradient(180deg, #050d22 0%, #0b1d45 50%, #132c5c 100%);
+}
+/* Winter-blue felt lit like moonlight in the middle. */
+html.holiday .table-felt {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(210,230,255,0.22) 0%, rgba(210,230,255,0) 42%),
+    radial-gradient(circle at 50% 50%, transparent 0 60%, rgba(220,236,255,0.10) 75%, rgba(230,242,255,0.28) 100%),
+    radial-gradient(circle at 50% 40%, #1f5a8f 0%, #164576 50%, #0d2d55 100%);
+  border: 0;
+  box-shadow: inset 0 0 30px rgba(0,10,40,0.55), 0 18px 40px rgba(0,0,0,0.55);
+}
+html.holiday .table-felt::after {
+  inset: 6%; border: 1px dashed rgba(220,236,255,0.22);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(220,236,255,0.06) 0deg 1deg, transparent 1deg 60deg);
+  -webkit-mask: radial-gradient(circle, #000 0 18%, transparent 30%); mask: radial-gradient(circle, #000 0 18%, transparent 30%);
+}
+/* Snow banked all round the rim, soft and lumpy, catching the light. */
+html.holiday .table-felt::before {
+  content: ''; position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0) 0deg 5deg, rgba(200,220,245,0.55) 5deg 6deg, rgba(255,255,255,0) 6deg 11deg),
+    radial-gradient(closest-side, #ffffff 90%, #e4eef8 96%, #c6d8ec 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent 0 90.5%, #000 92% 100%);
+  mask: radial-gradient(closest-side, transparent 0 90.5%, #000 92% 100%);
+  filter: drop-shadow(0 4px 6px rgba(0,10,40,0.45)) drop-shadow(0 0 10px rgba(200,225,255,0.35));
+}
+/* New Year: the same snow, with gold sparkles in it. */
+html.newyear .table-felt::before {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(242,193,78,0) 0deg 7deg, rgba(242,193,78,0.95) 7deg 8deg, rgba(242,193,78,0) 8deg 15deg),
+    radial-gradient(closest-side, #ffffff 90%, #e4eef8 96%, #c6d8ec 100%);
+}
+html.holiday .pile-label { color: #d6e6ff; }
+html.holiday .seat-chip {
+  background: rgba(10,26,64,0.62); border: 1px solid rgba(255,255,255,0.38);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0,10,40,0.45), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+html.holiday .seat.active .seat-chip { background: linear-gradient(180deg, #ffe08a, #f2c14e); border-color: #fff3c4; }
+html.holiday .hand {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+/* Card backs: winter blue with a white snowflake (Christmas); midnight blue
+   with a gold star and gold flecks (New Year). */
+html.xmas {
+  --lc-back-bg:
+    radial-gradient(circle at 50% 50%, #ffffff 0 4%, transparent 5%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0.92) 0deg 2.2deg, transparent 2.2deg 60deg),
+    radial-gradient(circle at 50% 50%, transparent 0 19%, rgba(255,255,255,0.65) 20% 21.5%, transparent 22.5%),
+    radial-gradient(circle at 50% 30%, #3f86c4 0%, #1f5a8f 60%, #123a66 100%);
+  --lc-back-shadow: inset 0 0 0 2px #0e2d52, inset 0 0 0 3px rgba(230,242,255,0.9);
+}
+html.newyear {
+  --lc-back-bg:
+    radial-gradient(circle at 50% 50%, rgba(255,214,102,0.95) 0 5%, transparent 6%),
+    radial-gradient(circle at 50% 50%, transparent 0 17%, rgba(255,214,102,0.6) 18% 20%, transparent 21%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,214,102,0.18) 0deg 4deg, transparent 4deg 15deg),
+    radial-gradient(circle at 30% 30%, rgba(255,226,150,0.85) 0 1px, transparent 1.6px) 0 0 / 11px 11px,
+    linear-gradient(160deg, #1b2a62 0%, #0a1230 100%);
+  --lc-back-shadow: inset 0 0 0 2px #070b1f, inset 0 0 0 3px rgba(242,193,78,0.85);
+}
+
+/* ---- Game over and round results: frosted night cards ---- */
+html.holiday #overlay-gameover .card-panel,
+html.holiday #overlay-round-result .card-panel {
+  background: linear-gradient(180deg, rgba(22,51,106,0.96), rgba(9,24,58,0.97));
+  border: 1px solid rgba(220,236,255,0.45);
+}
+html.newyear #overlay-gameover .card-panel,
+html.newyear #overlay-round-result .card-panel { border-color: rgba(242,193,78,0.55); }
+html.holiday #gameover-title { color: #fff; text-shadow: 0 0 16px rgba(180,210,255,0.55); }
+html.newyear #gameover-title { color: #ffe08a; text-shadow: 0 0 16px rgba(242,193,78,0.45); }
+.hx-go { display: none; }
+html.holiday .hx-go { display: block; width: 58px; animation: goPop 0.5s 0.25s cubic-bezier(.2, 1.5, .4, 1) both; }
+html.holiday .hx-go .hx-pic { width: 100%; height: auto; }
+html.holiday #overlay-gameover .go-popper { display: none; }
+html.holiday #overlay-gameover .gameover-art { gap: 8px; align-items: flex-end; margin-top: 8px; }
+html.holiday #overlay-gameover > .card-panel[data-fit~="compact"] .hx-go { width: 42px; }
+
+/* ---- The opening screen ---- */
+.intro-holiday { display: none; }
+html.holiday #screen-intro { background: #081530; }
+html.holiday .intro-glow { background: radial-gradient(circle, rgba(200,220,255,0.22), rgba(200,220,255,0) 68%); }
+html.holiday .intro-holiday { display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; z-index: 2; }
+html.holiday .hx-intro-scene { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+html.holiday .hx-intro-scene .hx-night { z-index: 0; }
+html.holiday #screen-intro .intro-glow, html.holiday #screen-intro .intro-cards { z-index: 1; }
+html.holiday .hx-intro-scene .hx-moon { top: 9%; right: 12%; width: 72px; height: 72px; }
+html.holiday .hx-intro-scene .hx-sleigh-path { top: 11%; width: 130px; animation-duration: 7s; animation-delay: 0.2s; }
+/* Fairy lights across the top of the splash. */
+html.holiday .hx-strand {
+  position: fixed; left: 0; right: 0; top: 0; height: 26px; pointer-events: none; z-index: 3;
+}
+html.holiday .hx-wire { position: absolute; left: 0; top: 0; width: 100%; height: 12px; overflow: visible; }
+html.holiday .hx-bulb {
+  position: absolute; top: 9px; width: 8px; height: 12px; margin-left: -4px;
+  border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 38% 30%, #fff 0 14%, var(--c) 46%, color-mix(in srgb, var(--c) 70%, #000) 100%);
+  box-shadow: 0 0 6px 1px var(--c), 0 0 16px 4px color-mix(in srgb, var(--c) 45%, transparent);
+  animation: hxBulb 2.6s ease-in-out infinite alternate;
+}
+html.holiday .hx-bulb::before {
+  content: ''; position: absolute; left: 50%; top: -3px; width: 5px; height: 4px; margin-left: -2.5px;
+  background: #2e4237; border-radius: 1px;
+}
+@keyframes hxBulb { 0% { opacity: 0.62; } 100% { opacity: 1; } }
+html.holiday .ih-title {
+  position: relative; z-index: 1; line-height: 1.05;
+  font-family: var(--hx-script); font-weight: 400; font-size: 54px;
+  color: #ffe9a8; text-shadow: 0 0 22px rgba(255,214,120,0.55), 0 2px 0 rgba(0,0,0,0.3);
+  opacity: 0; animation: introWordmarkIn 0.6s ease forwards; animation-delay: 0.45s;
+}
+html.holiday .ih-year {
+  position: relative; z-index: 1;
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 52px; letter-spacing: 8px;
+  color: #f2c14e; text-shadow: 0 0 22px rgba(242,193,78,0.6);
+  opacity: 0; animation: introWordmarkIn 0.6s ease forwards; animation-delay: 0.75s;
+}
+html.xmas .ih-ny, html.newyear .ih-xmas { display: none; }
+html.holiday .ih-snow { position: fixed; inset: 0; pointer-events: none; }
+html.holiday .ih-snow i {
+  position: absolute; top: -10px; border-radius: 50%; background: #fff; opacity: 0.9;
+  animation-name: hxFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+html.holiday .ih-snow i:nth-child(1) { left: 2.8%; width: 6px; height: 6px; animation-duration: 5.9s; animation-delay: -5.5s; }
+html.holiday .ih-snow i:nth-child(2) { left: 9.8%; width: 6px; height: 6px; animation-duration: 6.6s; animation-delay: -1.3s; }
+html.holiday .ih-snow i:nth-child(3) { left: 17.5%; width: 5px; height: 5px; animation-duration: 6.5s; animation-delay: -0.6s; }
+html.holiday .ih-snow i:nth-child(4) { left: 22.6%; width: 3px; height: 3px; animation-duration: 5.8s; animation-delay: -5.2s; }
+html.holiday .ih-snow i:nth-child(5) { left: 31.4%; width: 4px; height: 4px; animation-duration: 5.5s; animation-delay: -2.5s; }
+html.holiday .ih-snow i:nth-child(6) { left: 38.5%; width: 3px; height: 3px; animation-duration: 6.6s; animation-delay: -0.4s; }
+html.holiday .ih-snow i:nth-child(7) { left: 43.8%; width: 6px; height: 6px; animation-duration: 5.1s; animation-delay: -0.2s; }
+html.holiday .ih-snow i:nth-child(8) { left: 51.3%; width: 4px; height: 4px; animation-duration: 6.0s; animation-delay: -1.2s; }
+html.holiday .ih-snow i:nth-child(9) { left: 59.6%; width: 6px; height: 6px; animation-duration: 5.7s; animation-delay: -3.8s; }
+html.holiday .ih-snow i:nth-child(10) { left: 66.6%; width: 3px; height: 3px; animation-duration: 5.5s; animation-delay: -3.0s; }
+html.holiday .ih-snow i:nth-child(11) { left: 73.8%; width: 5px; height: 5px; animation-duration: 5.3s; animation-delay: -1.2s; }
+html.holiday .ih-snow i:nth-child(12) { left: 78.1%; width: 3px; height: 3px; animation-duration: 5.9s; animation-delay: -0.6s; }
+html.holiday .ih-snow i:nth-child(13) { left: 88.4%; width: 3px; height: 3px; animation-duration: 5.5s; animation-delay: -5.3s; }
+html.holiday .ih-snow i:nth-child(14) { left: 92.9%; width: 6px; height: 6px; animation-duration: 6.8s; animation-delay: -0.4s; }
+html.holiday .ih-bursts { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.holiday .hx-star, html.holiday .hx-sleigh-path, html.holiday .hx-burst, html.holiday .hx-win,
+  html.holiday .hx-smoke, html.holiday .hx-bulb, html.holiday .hh-art .hh-main, html.holiday .hh-year,
+  html.holiday .hx-go { animation: none; }
+  html.holiday #hx-snow, html.holiday .ih-snow, html.holiday .hx-sleigh-path, html.holiday .hx-burst, html.holiday .hx-smoke { display: none; }
+}

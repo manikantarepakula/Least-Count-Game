@@ -33,6 +33,41 @@
     } catch (e) { /* app.js decides, a moment later */ }
   })();
 </script>
+<!-- Christmas (19-26 Dec 2026) and New Year (27 Dec 2026 - 2 Jan 2027): the
+     early copy of holidayPhase() in app.js, for the same reason as Diwali's.
+     ?theme=xmas / ?theme=newyear preview it; ?theme=off clears. While
+     HOLIDAY_FOR_EVERYONE is false only an admin who turned it on in the
+     profile menu sees it -- keep this in step with app.js. -->
+<script>
+  (function () {
+    var HOLIDAY_FOR_EVERYONE = false;
+    try {
+      var q = new URLSearchParams(location.search).get('theme');
+      var p = (q === 'xmas' || q === 'newyear') ? q
+        : (q === 'off' || q === 'diwali' ? '' : sessionStorage.getItem('lc_theme_preview'));
+      var a = localStorage.getItem('lc_holiday_admin');
+      if (p !== 'xmas' && p !== 'newyear') {
+        if (p === 'diwali' || q === 'diwali') p = '';
+        else if (a === 'xmas' || a === 'newyear') p = a;
+        else if (!HOLIDAY_FOR_EVERYONE) p = '';
+        else {
+          var ist = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+          p = (ist >= '2026-12-19' && ist <= '2026-12-26') ? 'xmas'
+            : (ist >= '2026-12-27' && ist <= '2027-01-02') ? 'newyear' : '';
+        }
+      }
+      if (p) {
+        document.documentElement.classList.add('holiday'); document.documentElement.classList.add(p);
+        // The script lettering for "Merry Christmas" / "Happy New Year", only
+        // on these days, and only the letters those words use.
+        var f = document.createElement('link');
+        f.rel = 'stylesheet';
+        f.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&text=MerryChistmaHpNwYeuofLCnhp&display=swap';
+        document.head.appendChild(f);
+      }
+    } catch (e) { /* app.js decides, a moment later */ }
+  })();
+</script>
 
 <!-- THE NAVIGATION BAR, READ FROM ANDROID (Nov 2026) -- for the ad's space.
      In the Android app 1.1 on Android 15+, the ad plugin lifts the bottom
@@ -190,7 +225,7 @@
      server.js) can never pair the new markup with the old styles or code.
      The same ?v= is on app.js at the bottom of this file. -->
 
-<link rel="stylesheet" href="style.css?v=appfirst-2026-11-17" />
+<link rel="stylesheet" href="style.css?v=holiday-2026-12-19d" />
 <!-- The 3D icons are inside style.css now (Oct 2026), at the end, broken into
      short lines: as a stylesheet of their own (home-art.css) their very long
      lines did not survive copy-and-paste into GitHub. home-art.css is no
@@ -368,7 +403,22 @@
       <span class="hd-diya"><span class="hd-flame"></span></span>
     </div>
   </div>
+  <!-- Christmas / New Year: shown only under html.holiday (style.css) -- a
+       string of fairy lights across the top, snow falling, and the season's
+       greeting under the cards. New Year adds fireworks and a gold 2027. -->
+  <div class="intro-holiday" aria-hidden="true">
+    <div class="intro-lights"></div>
+    <div class="ih-snow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ih-bursts"><i></i><i></i><i></i><i></i></div>
+    <div class="ih-title ih-xmas">Merry Christmas</div>
+    <div class="ih-title ih-ny">Happy New Year</div>
+    <div class="ih-year ih-ny">2027</div>
+  </div>
 </div>
+<!-- Christmas / New Year artwork (holiday.js): runs here, not deferred, so
+     the splash scene above is drawn for its first frame. Does nothing on
+     other days. -->
+<script src="holiday.js?v=holiday-2026-12-19d"></script>
 
 <div id="screen-landing" class="screen active">
   <div class="landing-topbar">
@@ -1634,7 +1684,7 @@
 <script type="module" src="firebase-init.js"></script>
 <script src="admob-init.js?v=analytics-2026-11-22" defer></script>
 <script type="module" src="revenuecat-init.js"></script>
-<script src="app.js?v=tutorial2b-2026-11-23" defer></script>
+<script src="app.js?v=holiday-2026-12-19d" defer></script>
 <!-- Fit-to-screen (Oct 2026). Runs after app.js (defer keeps the order) and
      only reads/sets layout: it picks how tight each screen's spacing needs
      to be so the whole screen fits the phone it is on. See the top of the
