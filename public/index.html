@@ -50,7 +50,15 @@
             : (ist >= '2026-12-27' && ist <= '2027-01-02') ? 'newyear' : '';
         }
       }
-      if (p) { document.documentElement.classList.add('holiday'); document.documentElement.classList.add(p); }
+      if (p) {
+        document.documentElement.classList.add('holiday'); document.documentElement.classList.add(p);
+        // The script lettering for "Merry Christmas" / "Happy New Year", only
+        // on these days, and only the letters those words use.
+        var f = document.createElement('link');
+        f.rel = 'stylesheet';
+        f.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&text=MerryChistmaHpNwYeuofLCnhp&display=swap';
+        document.head.appendChild(f);
+      }
     } catch (e) { /* app.js decides, a moment later */ }
   })();
 </script>
@@ -211,7 +219,7 @@
      server.js) can never pair the new markup with the old styles or code.
      The same ?v= is on app.js at the bottom of this file. -->
 
-<link rel="stylesheet" href="style.css?v=holiday-2026-12-19" />
+<link rel="stylesheet" href="style.css?v=holiday-2026-12-19b" />
 <!-- The 3D icons are inside style.css now (Oct 2026), at the end, broken into
      short lines: as a stylesheet of their own (home-art.css) their very long
      lines did not survive copy-and-paste into GitHub. home-art.css is no
@@ -401,6 +409,10 @@
     <div class="ih-year ih-ny">2027</div>
   </div>
 </div>
+<!-- Christmas / New Year artwork (holiday.js): runs here, not deferred, so
+     the splash scene above is drawn for its first frame. Does nothing on
+     other days. -->
+<script src="holiday.js?v=holiday-2026-12-19b"></script>
 
 <div id="screen-landing" class="screen active">
   <div class="landing-topbar">
@@ -1666,7 +1678,7 @@
 <script type="module" src="firebase-init.js"></script>
 <script src="admob-init.js?v=analytics-2026-11-22" defer></script>
 <script type="module" src="revenuecat-init.js"></script>
-<script src="app.js?v=holiday-2026-12-19" defer></script>
+<script src="app.js?v=holiday-2026-12-19b" defer></script>
 <!-- Fit-to-screen (Oct 2026). Runs after app.js (defer keeps the order) and
      only reads/sets layout: it picks how tight each screen's spacing needs
      to be so the whole screen fits the phone it is on. See the top of the

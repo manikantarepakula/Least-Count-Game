@@ -3097,6 +3097,28 @@
         });
       },
 
+      // ---- Christmas (Dec 2026) -- synthesized here, no files ----
+      // A game won at Christmas: the opening of "Jingle Bells" (a public-
+      // domain tune) as soft bells, with a sleigh-bell shimmer under it.
+      // Gentle levels -- under the usual win fanfare, never louder.
+      holidayBells() {
+        safe(() => {
+          const E = 659, G = 784, C = 523, D = 587, q = 0.17;
+          const notes = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,0.5],[E,3]];
+          let t = 0;
+          notes.forEach(([f, len]) => {
+            warm(f, 0.42 + len * 0.12, { delay: t, gain: 0.12, type: 'sine', cutoff: 5200, detune: 4 });
+            warm(f * 2.76, 0.22, { delay: t, gain: 0.025, type: 'sine', cutoff: 9000, detune: 3 });
+            t += len * q;
+          });
+          sparkle(4, 1568, 0.03, 0.2);
+          for (let i = 0; i < 10; i++) {
+            noiseBurst({ duration: 0.03, filterType: 'highpass', freqStart: rnd(6500, 9500),
+              gain: rnd(0.015, 0.03), delay: i * 0.18 + rnd(0, 0.05), wet: 0.2 });
+          }
+        });
+      },
+
       win() {
         safe(() => play('win', () => {
           warmSeq([[523, 0.17, 0, 0.2], [659, 0.17, 0.12, 0.2], [784, 0.17, 0.24, 0.21], [1046, 0.45, 0.36, 0.23]]);
@@ -4549,20 +4571,19 @@
     const box = document.createElement('div');
     box.id = 'home-holiday';
     box.className = 'home-holiday';
-    const snow = '<div class="hh-snow" aria-hidden="true">' + '<i></i>'.repeat(12) + '</div>';
-    const art = hol === 'xmas'
-      ? '<div class="hh-tree" aria-hidden="true"><span class="hh-star"></span>'
-        + '<span class="hh-tier hh-t1"></span><span class="hh-tier hh-t2"></span><span class="hh-tier hh-t3"></span>'
-        + '<span class="hh-trunk"></span>'
-        + '<span class="hh-bulbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>'
-      : '<div class="hh-year" aria-hidden="true">2027</div>';
-    const title = hol === 'xmas' ? 'Merry Christmas!' : 'Happy New Year!';
+    // The picture: Santa, the tree, gifts, the cake and a snowman under the
+    // moon (Christmas); 2027 over a city under fireworks, balloons, the clock
+    // and a New Year cake (New Year). Drawn in holiday.js.
+    let scene = '';
+    try { scene = window.LCHoliday ? window.LCHoliday.art(hol === 'xmas' ? 'xmasScene' : 'nyScene') : ''; } catch (e) { scene = ''; }
+    const title = hol === 'xmas' ? 'Merry Christmas' : 'Happy New Year';
     const line = hol === 'xmas'
       ? 'Holidays are for cards. Get the whole gang on one table.'
       : 'Ring in 2027 with a win. One last table with your people.';
     const btn = hol === 'xmas' ? '🎄 Invite friends to play' : '🎉 Invite friends to play';
-    box.innerHTML = snow + art
+    box.innerHTML = scene
       + '<h3 class="hh-title">' + title + '</h3>'
+      + '<p class="hh-count" id="hh-count"></p>'
       + '<p class="hh-line">' + line + '</p>'
       + '<button id="btn-holiday-invite" class="primary hh-btn" type="button">' + btn + '</button>';
     modes.insertAdjacentElement('afterend', box);
@@ -4573,6 +4594,28 @@
       inviteNudgePending = true;
       document.getElementById('btn-create').click();
     });
+    // The countdown, in India time: days to Christmas, or hours and minutes
+    // to midnight on 31 December. Words only, once a minute.
+    const countEl = box.querySelector('#hh-count');
+    const tick = () => {
+      const now = Date.now();
+      const ist = new Date(now + 330 * 60 * 1000);
+      const day = ist.toISOString().slice(0, 10);
+      let text = '';
+      if (hol === 'xmas') {
+        const left = Math.round((Date.UTC(2026, 11, 25) - Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate())) / 86400000);
+        text = left > 1 ? '🎅 ' + left + ' days to Christmas' : left === 1 ? '🎅 Christmas is tomorrow!' : left === 0 ? '🎄 It’s Christmas today!' : '🎁 Happy holidays!';
+      } else if (day < '2027-01-01') {
+        const mins = Math.max(0, Math.ceil((Date.UTC(2026, 11, 31, 18, 30) - now) / 60000));
+        const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+        text = '🎉 2027 in ' + (d ? d + 'd ' : '') + h + 'h ' + m + 'm';
+      } else {
+        text = '🥳 Welcome to 2027!';
+      }
+      countEl.textContent = text;
+    };
+    tick();
+    setInterval(tick, 60000);
   })();
   // Coming back to the app hours later: morning may have become evening.
   document.addEventListener('visibilitychange', () => {
@@ -12450,7 +12493,9 @@
       else Sound.declareWrong();
     }
     if (!prev.gameOver && game.gameOver) {
-      Sound.win();
+      // Christmas: the jingle in place of the usual fanfare.
+      if (holidayPhase() === 'xmas') Sound.holidayBells();
+      else Sound.win();
     }
     // The stock ran out and got reshuffled from the discard pile -- public
     // event, so play it for every player at the table, not just whoever drew.

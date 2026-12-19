@@ -7175,300 +7175,466 @@ button.app-promo-x {
    CHRISTMAS AND NEW YEAR (19 Dec 2026 - 2 Jan 2027)
    ==========================================================================
    On only while <html> has the `holiday` class plus `xmas` (19-26 Dec) or
-   `newyear` (27 Dec - 2 Jan), which app.js sets by the date in India (see
-   holidayPhase) -- so it switches itself off on 3 January with no second
-   upload. Gradients and CSS only, like Diwali: no images, nothing to download.
+   `newyear` (27 Dec - 2 Jan), which index.html's early script and app.js set
+   by the date in India (see holidayPhase in app.js) -- so it switches itself
+   off on 3 January with no second upload.
+
+   The drawings (Santa, the tree, the cake, gifts, snowman, sleigh, lights;
+   2027, skyline, balloons, clock, New Year cake) are original inline SVG
+   from holiday.js -- no images, nothing to download.
 
    Made to be kind to everyone at the table:
      - Nothing flashes. Lights and stars brighten and dim slowly (2 seconds
        or more a cycle), never strobe.
-     - Nothing here takes a tap during play, and no game timing changes.
-     - The felt stays green and the card faces are untouched, so every card
-       reads exactly as on any other night.
+     - Decorations never take a tap (pointer-events: none) and no game
+       timing changes.
+     - The felt stays green and the card faces are untouched; on the table
+       the drawings sit in the empty corners, under the seats.
      - prefers-reduced-motion stops every animation (end of this section).
-
-     - Home: fairy lights under the top bar, a season's greeting, and a
-       panel under the three ways to play (a little tree in the snow for
-       Christmas, a gold 2027 under stars for New Year) with one button:
-       invite friends.
-     - The table: a ring of fairy lights round the rim.
-     - Card backs: candy-cane stripes (Christmas), midnight blue with gold
-       stars (New Year).
-     - A win: red-and-green confetti (Christmas) or fireworks (New Year),
-       in app.js.
    ========================================================================== */
 
-/* ---- Fairy lights, hanging under the Home top bar ----
-   A dark wire in scallops with a bulb at the bottom of each, red, gold,
-   green and blue in turn (one 120px tile = four scallops). */
-html.holiday #screen-landing .landing-topbar { position: relative; }
-html.holiday #screen-landing .landing-topbar::after,
-html.holiday .intro-lights {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -20px; height: 20px;
-  pointer-events: none; z-index: 2;
-  background:
-    radial-gradient(3px 4.2px at 15px 13px, #ff5b5b 0 70%, transparent 100%) 0 0 / 120px 20px repeat-x,
-    radial-gradient(3px 4.2px at 45px 13px, #ffd166 0 70%, transparent 100%) 0 0 / 120px 20px repeat-x,
-    radial-gradient(3px 4.2px at 75px 13px, #4ade80 0 70%, transparent 100%) 0 0 / 120px 20px repeat-x,
-    radial-gradient(3px 4.2px at 105px 13px, #60a5fa 0 70%, transparent 100%) 0 0 / 120px 20px repeat-x,
-    radial-gradient(circle at 15px -8px, transparent 0 15.3px, #33433b 15.6px 16.6px, transparent 17px) 0 0 / 30px 20px repeat-x;
-  filter: drop-shadow(0 0 3px rgba(255,226,150,0.55));
-  animation: hhGlow 2.6s ease-in-out infinite alternate;
+html.holiday { --hx-script: 'Great Vibes', 'Segoe Script', 'Brush Script MT', cursive; }
+
+/* ---- Fairy lights: a wire in scallops, a glowing bulb in each ---- */
+html.holiday #screen-landing .landing-topbar,
+html.holiday #screen-lobby .landing-topbar { position: relative; z-index: 3; }
+html.holiday .hx-strand {
+  position: absolute; left: 0; right: 0; bottom: -24px; height: 26px;
+  pointer-events: none; z-index: 3;
 }
-html.holiday #screen-landing .mode-blocks { margin-top: 16px; }
-@keyframes hhGlow {
-  0%   { filter: drop-shadow(0 0 2px rgba(255,226,150,0.35)) brightness(0.9); }
-  100% { filter: drop-shadow(0 0 5px rgba(255,226,150,0.75)) brightness(1.15); }
+html.holiday .hx-wire { position: absolute; left: 0; top: 0; width: 100%; height: 12px; overflow: visible; }
+html.holiday .hx-bulb {
+  position: absolute; top: 9px; width: 8px; height: 12px; margin-left: -4px;
+  border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 38% 30%, #fff 0 14%, var(--c) 46%, color-mix(in srgb, var(--c) 70%, #000) 100%);
+  box-shadow: 0 0 6px 1px var(--c), 0 0 16px 4px color-mix(in srgb, var(--c) 45%, transparent);
+  animation: hxBulb 2.6s ease-in-out infinite alternate;
+}
+html.holiday .hx-bulb::before {
+  content: ''; position: absolute; left: 50%; top: -3px; width: 5px; height: 4px; margin-left: -2.5px;
+  background: #2e4237; border-radius: 1px;
+}
+@keyframes hxBulb {
+  0%   { opacity: 0.62; filter: saturate(0.85); }
+  100% { opacity: 1;    filter: saturate(1.15) brightness(1.12); }
+}
+html.holiday #screen-landing .mode-blocks { margin-top: 22px; }
+html.holiday #screen-lobby .landing-body { padding-top: 22px; }
+
+/* ---- The night behind Home and the lobby ---- */
+html.xmas #screen-landing.screen.active,
+html.xmas #screen-lobby.screen.active {
+  background:
+    radial-gradient(90% 45% at 85% 0%, rgba(255,214,120,0.10), rgba(255,214,120,0) 70%),
+    radial-gradient(120% 70% at 50% 110%, rgba(170,20,35,0.22), rgba(170,20,35,0) 70%),
+    linear-gradient(180deg, #0c2a24 0%, #08191a 55%, #071314 100%);
+}
+html.newyear #screen-landing.screen.active,
+html.newyear #screen-lobby.screen.active {
+  background:
+    radial-gradient(90% 45% at 50% 0%, rgba(242,193,78,0.14), rgba(242,193,78,0) 70%),
+    linear-gradient(180deg, #121a3e 0%, #0a0f28 60%, #070a1c 100%);
+}
+/* Snow (Christmas) / gold sparkles (New Year), behind everything. */
+html.holiday .hx-snowfall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+html.holiday .hx-snowfall i {
+  position: absolute; top: -10px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 4px rgba(255,255,255,0.6);
+  animation-name: hxFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+@keyframes hxFall {
+  0%   { transform: translate3d(0, 0, 0); }
+  50%  { transform: translate3d(14px, 50vh, 0); }
+  100% { transform: translate3d(-6px, 104vh, 0); }
+}
+html.newyear .hx-snowfall i {
+  background: #ffe08a; box-shadow: 0 0 6px 2px rgba(255,210,120,0.55);
 }
 
-/* ---- The holiday panel, in the space under the three ways to play ---- */
+/* The wordmark wears a Santa hat (Christmas) or a party hat (New Year)
+   on its first letter. */
+html.holiday .landing-wordmark { position: relative; }
+html.holiday .landing-wordmark::before {
+  content: ''; position: absolute; left: -9px; top: -15px; width: 26px; height: 22px; pointer-events: none;
+  background: var(--hx-hat) center / contain no-repeat; transform: rotate(-22deg);
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.4));
+}
+html.newyear .landing-wordmark::before { left: -4px; top: -19px; width: 18px; height: 24px; }
+
+/* Snow settled on top of the mode cards and the lobby's panels. */
+html.xmas #screen-landing .home-mode,
+html.xmas #screen-lobby .mode-block { position: relative; }
+html.xmas #screen-landing .home-mode::before,
+html.xmas #screen-lobby .mode-block::before {
+  content: ''; position: absolute; left: 4px; right: 4px; top: -7px; height: 14px; pointer-events: none; z-index: 1;
+  background: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%2016%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d9e8f3%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M0%2016%20L0%209%20Q6%203%2015%206%20Q24%200%2037%205%20Q48%201%2060%206%20Q72%20-1%2086%205%20Q97%202%20108%206%20Q121%200%20135%205%20Q146%201%20158%206%20Q170%200%20184%205%20Q193%203%20200%208%20L200%2016%20Q170%2012%20140%2015%20Q100%2011%2060%2015%20Q30%2012%200%2016%20Z%22%20fill%3D%22url%28%23g%29%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 1px rgba(0,0,0,0.25));
+}
+/* New Year: the cards go midnight blue with a thin gold edge. */
+html.newyear #screen-landing { --home-card: #1c2657; --home-card-hover: #243068; --home-edge: #0d1333; }
+html.newyear #screen-landing .home-mode {
+  box-shadow: 0 4px 0 var(--home-edge), 0 10px 24px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(242,193,78,0.25);
+}
+html.newyear #screen-lobby .mode-block { background: #1c2657; box-shadow: inset 0 0 0 1px rgba(242,193,78,0.22), 0 8px 20px rgba(0,0,0,0.25); }
+
+/* ==== The Home panel: a little illustrated scene ==== */
 .home-holiday { display: none; }
 html.holiday .home-holiday {
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; isolation: isolate;
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  gap: 6px; margin-top: 12px; padding: 14px 16px 16px;
-  border-radius: 18px;
-  border: 1px solid rgba(242,193,78,0.5);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.05);
+  margin-top: 14px; padding: 0 0 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(242,193,78,0.55);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.40), inset 0 0 0 1px rgba(255,255,255,0.05), 0 0 0 4px rgba(242,193,78,0.06);
 }
-/* Christmas: a deep red night with snow settling at the bottom. */
-html.xmas .home-holiday {
-  background:
-    radial-gradient(130% 40% at 50% 112%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%),
-    linear-gradient(180deg, #6a1019 0%, #3a070d 100%);
-}
-/* New Year: a midnight sky with a gold glow rising from the bottom. */
-html.newyear .home-holiday {
-  background:
-    radial-gradient(120% 85% at 50% 108%, rgba(242,193,78,0.24) 0%, rgba(242,193,78,0) 62%),
-    linear-gradient(180deg, #16204a 0%, #080c22 100%);
+html.xmas .home-holiday { background: linear-gradient(180deg, #5d0c16 0%, #3a0710 60%, #2a050b 100%); }
+html.newyear .home-holiday { background: linear-gradient(180deg, #141d48 0%, #0b1030 100%); }
+/* The gold inner frame, like a greeting card. */
+html.holiday .home-holiday::after {
+  content: ''; position: absolute; inset: 6px; border-radius: 15px; pointer-events: none; z-index: 2;
+  border: 1px solid rgba(242,193,78,0.35);
 }
 
-/* A little tree: three green tiers, a trunk, a gold star on top and seven
-   bulbs that glow in turn. Border triangles and a clip-path star -- no
-   images. */
-html.holiday .hh-tree { position: relative; z-index: 1; width: 64px; height: 68px; margin-top: 2px; }
-html.holiday .hh-tier {
-  position: absolute; left: 50%; width: 0; height: 0;
-  border-style: solid; border-color: transparent transparent #1f9d55 transparent;
+html.holiday .hx-scene { position: relative; width: 100%; height: 178px; overflow: hidden; }
+html.holiday .hx-sky { position: absolute; inset: 0; }
+html.xmas .hx-scene-xmas .hx-sky {
+  background:
+    radial-gradient(60% 80% at 78% 18%, rgba(255,236,190,0.20), rgba(255,236,190,0) 60%),
+    linear-gradient(180deg, #0f2747 0%, #1a2f5a 55%, #2b3d6b 100%);
 }
-html.holiday .hh-t1 { top: 10px; border-width: 0 14px 18px; margin-left: -14px; border-bottom-color: #23a85c; }
-html.holiday .hh-t2 { top: 20px; border-width: 0 21px 22px; margin-left: -21px; border-bottom-color: #1c934f; }
-html.holiday .hh-t3 { top: 32px; border-width: 0 28px 26px; margin-left: -28px; border-bottom-color: #167c42; }
-html.holiday .hh-trunk {
-  position: absolute; left: 50%; top: 58px; width: 10px; height: 9px; margin-left: -5px;
-  background: #7a4a21; border-radius: 0 0 2px 2px;
+html.newyear .hx-scene-ny .hx-sky {
+  background:
+    radial-gradient(70% 60% at 50% 100%, rgba(242,193,78,0.25), rgba(242,193,78,0) 70%),
+    linear-gradient(180deg, #070b22 0%, #121a48 70%, #1d2766 100%);
 }
-html.holiday .hh-star {
-  position: absolute; left: 50%; top: 0; width: 15px; height: 15px; margin-left: -7.5px; z-index: 1;
-  background: #ffd166;
-  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-  animation: hhStar 2.4s ease-in-out infinite alternate;
+html.holiday .hx-star {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px 2px rgba(255,255,255,0.55);
+  animation: hxTwinkle 3s ease-in-out infinite;
 }
-@keyframes hhStar {
-  0%   { transform: scale(0.92); background: #f2c14e; }
-  100% { transform: scale(1.08); background: #fff1b8; }
+@keyframes hxTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.6); }
+  50%      { opacity: 1;    transform: scale(1); }
 }
-html.holiday .hh-bulbs i {
-  position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
-  background: var(--bulb, #ff5b5b); box-shadow: 0 0 6px 1px var(--bulb, #ff5b5b);
-  animation: hhBulb 2.2s ease-in-out infinite alternate;
+html.holiday .hx-moon {
+  position: absolute; right: 9%; top: 12px; width: 44px; height: 44px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffdf2 0%, #f6efd0 55%, #e3d7a8 100%);
+  box-shadow: 0 0 22px 8px rgba(255,240,200,0.30), 0 0 60px 20px rgba(255,240,200,0.12);
 }
-html.holiday .hh-bulbs i:nth-child(1) { left: 28px; top: 22px; --bulb: #ff5b5b; }
-html.holiday .hh-bulbs i:nth-child(2) { left: 38px; top: 29px; --bulb: #ffd166; animation-delay: 0.6s; }
-html.holiday .hh-bulbs i:nth-child(3) { left: 22px; top: 37px; --bulb: #60a5fa; animation-delay: 1.2s; }
-html.holiday .hh-bulbs i:nth-child(4) { left: 43px; top: 43px; --bulb: #ff7ab8; animation-delay: 0.3s; }
-html.holiday .hh-bulbs i:nth-child(5) { left: 31px; top: 47px; --bulb: #ffd166; animation-delay: 0.9s; }
-html.holiday .hh-bulbs i:nth-child(6) { left: 15px; top: 53px; --bulb: #ff5b5b; animation-delay: 1.5s; }
-html.holiday .hh-bulbs i:nth-child(7) { left: 50px; top: 54px; --bulb: #60a5fa; animation-delay: 0.45s; }
-@keyframes hhBulb {
-  0%   { opacity: 0.55; transform: scale(0.85); }
-  100% { opacity: 1;    transform: scale(1.1); }
+html.holiday .hx-moon::after {
+  content: ''; position: absolute; left: 24%; top: 52%; width: 9px; height: 7px; border-radius: 50%;
+  background: rgba(200,185,140,0.45); box-shadow: 12px -12px 0 -1px rgba(200,185,140,0.35);
 }
+/* Santa's sleigh crosses the sky, slowly, now and then. */
+html.holiday .hx-sleigh-path {
+  position: absolute; top: 18px; left: 0; width: 92px; color: #071226; opacity: 0;
+  animation: hxSleigh 14s linear infinite; animation-delay: 1.5s;
+}
+html.holiday .hx-sleigh-path svg { width: 100%; height: auto; display: block; transform: scaleX(-1); }
+@keyframes hxSleigh {
+  0%   { transform: translate(-110px, 28px) rotate(-6deg); opacity: 0; }
+  6%   { opacity: 0.95; }
+  46%  { transform: translate(calc(100cqw + 20px), -6px) rotate(-6deg); opacity: 0.95; }
+  50%, 100% { transform: translate(calc(100cqw + 120px), -14px) rotate(-6deg); opacity: 0; }
+}
+html.holiday .hx-scene { container-type: inline-size; }
+html.holiday .hx-ground {
+  position: absolute; left: -6%; right: -6%; bottom: -30px; height: 70px; border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, #e3eef7 60%, #c9dbe9 100%);
+  box-shadow: 0 -2px 10px rgba(255,255,255,0.35);
+}
+html.holiday .hx-ground::before {
+  content: ''; position: absolute; left: 52%; right: -10%; top: 6px; height: 60px; border-radius: 50%;
+  background: linear-gradient(180deg, #f6fbff, #d7e6f1);
+}
+html.holiday .hx-place { position: absolute; bottom: 0; }
+html.holiday .hx-place svg { display: block; width: 100%; height: auto; overflow: visible; }
+html.holiday .hx-p-snowman { left: 4%;  width: 54px; bottom: 14px; }
+html.holiday .hx-p-tree    { left: 22%; width: 112px; bottom: 6px; }
+html.holiday .hx-p-gifts   { left: 50%; bottom: 10px; display: flex; align-items: flex-end; gap: 1px; }
+html.holiday .hx-p-gifts svg:nth-child(1) { width: 34px; }
+html.holiday .hx-p-gifts svg:nth-child(2) { width: 27px; }
+html.holiday .hx-p-gifts svg:nth-child(3) { width: 23px; }
+html.holiday .hx-p-santa   { right: 3%; width: 98px; bottom: 6px; }
+html.holiday .hx-santa .hx-wave { transform-origin: 40px 86px; animation: hxWave 1.6s ease-in-out infinite alternate; }
+@keyframes hxWave { 0% { transform: rotate(-8deg); } 100% { transform: rotate(10deg); } }
+html.holiday .hx-tw { animation: hxTwinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+html.holiday .hx-glow { animation: hxTwinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
-/* New Year: a big gold 2027 with a slow shine passing across it. */
-html.holiday .hh-year {
-  position: relative; z-index: 1; margin-top: 2px;
-  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 44px; line-height: 1;
-  letter-spacing: 4px;
-  background: linear-gradient(100deg, #c99a2e 0%, #f2c14e 35%, #fff4c7 50%, #f2c14e 65%, #c99a2e 100%);
+/* New Year scene */
+html.holiday .hx-burst {
+  position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--burst, #ffd166) 0deg 3deg, transparent 3deg 14deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 38% 48%, transparent 52%);
+  mask: radial-gradient(circle, transparent 0 34%, #000 38% 48%, transparent 52%);
+  opacity: 0; transform: scale(0.1);
+  animation: hxBurst 5s cubic-bezier(.2,.8,.3,1) infinite;
+}
+@keyframes hxBurst {
+  0%   { opacity: 0; transform: scale(0.1); }
+  6%   { opacity: 1; }
+  30%  { opacity: 0; transform: scale(1.35); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+html.holiday .hx-p-skyline { left: 0; right: 0; bottom: 0; height: 74px; }
+html.holiday .hx-p-skyline svg { width: 100%; height: 100%; }
+html.holiday .hx-p-balloons { left: 4%; width: 62px; bottom: 54px; }
+html.holiday .hx-p-clock { right: 6%; width: 46px; bottom: 98px; }
+html.holiday .hx-p-nycake { right: 5%; width: 74px; bottom: 6px; }
+html.holiday .hx-p-year {
+  left: 0; right: 0; bottom: 74px; text-align: center;
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 54px; letter-spacing: 6px; line-height: 1;
+  background: linear-gradient(100deg, #b8862a 0%, #f2c14e 30%, #fff4c7 50%, #f2c14e 70%, #b8862a 100%);
   background-size: 250% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 10px rgba(242,193,78,0.35));
-  animation: hhShine 3.6s ease-in-out infinite;
+  filter: drop-shadow(0 2px 8px rgba(242,193,78,0.45));
+  animation: hxShine 4s ease-in-out infinite;
 }
-@keyframes hhShine {
-  0%   { background-position: 100% 0; }
-  100% { background-position: 0% 0; }
-}
+@keyframes hxShine { 0% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+html.holiday .hx-bob { animation: hxBob 3s ease-in-out infinite alternate; }
+@keyframes hxBob { 0% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+html.holiday .hx-spark { animation: hxTwinkle 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
-/* Falling snow (Christmas) / twinkling stars (New Year) behind the panel. */
-html.holiday .hh-snow, html.holiday .ih-snow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-html.holiday .hh-snow i, html.holiday .ih-snow i {
-  position: absolute; top: -8px; border-radius: 50%;
-  background: #fff; opacity: 0;
-  animation-name: hhFall; animation-timing-function: linear; animation-iteration-count: infinite;
-}
-@keyframes hhFall {
-  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
-  10%  { opacity: 0.9; }
-  85%  { opacity: 0.8; }
-  100% { transform: translate3d(14px, 240px, 0); opacity: 0; }
-}
-html.newyear .hh-snow i {
-  top: auto; background: #ffe08a; box-shadow: 0 0 6px 2px rgba(255,210,120,0.6);
-  animation-name: hhTwinkle; animation-timing-function: ease-in-out;
-}
-@keyframes hhTwinkle {
-  0%, 100% { opacity: 0; transform: scale(0.4); }
-  50%      { opacity: 0.95; transform: scale(1); }
-}
-html.holiday .hh-snow i:nth-child(1) { left: 3.3%; width: 3px; height: 3px; animation-duration: 6.6s; animation-delay: -4.3s; }
-html.holiday .hh-snow i:nth-child(2) { left: 13.3%; width: 4px; height: 4px; animation-duration: 6.4s; animation-delay: -3.7s; }
-html.holiday .hh-snow i:nth-child(3) { left: 18.1%; width: 3px; height: 3px; animation-duration: 7.7s; animation-delay: -0.5s; }
-html.holiday .hh-snow i:nth-child(4) { left: 28.2%; width: 4px; height: 4px; animation-duration: 6.2s; animation-delay: -3.5s; }
-html.holiday .hh-snow i:nth-child(5) { left: 36.5%; width: 5px; height: 5px; animation-duration: 8.3s; animation-delay: -0.5s; }
-html.holiday .hh-snow i:nth-child(6) { left: 42.2%; width: 4px; height: 4px; animation-duration: 6.9s; animation-delay: -3.8s; }
-html.holiday .hh-snow i:nth-child(7) { left: 51.2%; width: 4px; height: 4px; animation-duration: 6.6s; animation-delay: -0.8s; }
-html.holiday .hh-snow i:nth-child(8) { left: 60.2%; width: 4px; height: 4px; animation-duration: 8.7s; animation-delay: -0.9s; }
-html.holiday .hh-snow i:nth-child(9) { left: 67.5%; width: 3px; height: 3px; animation-duration: 8.2s; animation-delay: -0.5s; }
-html.holiday .hh-snow i:nth-child(10) { left: 76.5%; width: 4px; height: 4px; animation-duration: 8.0s; animation-delay: -4.3s; }
-html.holiday .hh-snow i:nth-child(11) { left: 83.9%; width: 4px; height: 4px; animation-duration: 9.7s; animation-delay: -3.5s; }
-html.holiday .hh-snow i:nth-child(12) { left: 93.2%; width: 4px; height: 4px; animation-duration: 8.8s; animation-delay: -2.1s; }
-html.newyear .hh-snow i:nth-child(odd)  { top: 12%; }
-html.newyear .hh-snow i:nth-child(3n)   { top: 40%; }
-html.newyear .hh-snow i:nth-child(even) { top: 66%; }
-
-/* Georgia, as on the Diwali panel (Cinzel only has the letters of LEAST
-   COUNT). */
+/* The panel's words */
 html.holiday .hh-title {
-  position: relative; z-index: 1; margin: 6px 0 0;
-  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 22px;
-  letter-spacing: 1px; color: #fff6e0;
-  text-shadow: 0 0 14px rgba(255,214,120,0.45);
+  position: relative; z-index: 3; margin: 10px 0 0; line-height: 1;
+  font-family: var(--hx-script); font-weight: 400; font-size: 40px; letter-spacing: 0.5px;
+  color: #ffe9a8; text-shadow: 0 0 18px rgba(255,214,120,0.45), 0 2px 0 rgba(0,0,0,0.25);
 }
-html.newyear .hh-title { color: var(--gold-bright, #f2c14e); }
+html.holiday .hh-count {
+  position: relative; z-index: 3; margin: 8px 0 0; padding: 5px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.3px; color: #2a1a00;
+  background: linear-gradient(180deg, #ffe08a, #f2c14e); box-shadow: 0 2px 0 #b8862a;
+}
+html.holiday .hh-count:empty { display: none; }
 html.holiday .hh-line {
-  position: relative; z-index: 1; margin: 0; max-width: 290px;
-  font-size: 13px; line-height: 1.35; color: rgba(255,244,230,0.88);
+  position: relative; z-index: 3; margin: 8px 16px 0; max-width: 300px;
+  font-size: 13px; line-height: 1.4; color: rgba(255,244,230,0.88);
 }
 html.holiday .hh-btn {
-  position: relative; z-index: 1;
-  width: auto; margin-top: 8px; padding: 11px 20px; font-size: 14.5px;
+  position: relative; z-index: 3;
+  width: auto; margin-top: 12px; padding: 12px 22px; font-size: 15px;
 }
-/* Short phones: keep the picture and the button, drop the sentence. */
-@media (max-height: 700px) { html.holiday .hh-line { display: none; } }
-@media (max-height: 600px) { html.holiday .hh-tree, html.holiday .hh-year, html.holiday .hh-snow { display: none; } }
+html.xmas .hh-btn {
+  background: linear-gradient(180deg, #ef3b3b, #b3121b); color: #fff;
+  box-shadow: 0 4px 0 #7a0c13, 0 8px 18px rgba(0,0,0,0.3);
+}
+@media (max-height: 720px) { html.holiday .hh-line { display: none; } html.holiday .hx-scene { height: 150px; } }
+@media (max-height: 620px) { html.holiday .hx-scene { display: none; } }
 
-/* ---- The table: a ring of fairy lights round the rim ----
-   Dots of red, gold, green and blue every 9 degrees, cut to a thin ring by
-   the mask. Nothing in the middle of the felt changes. */
+/* ==== The lobby ==== */
+
+/* ==== The game table ==== */
+/* A pine garland round the rim, hung with baubles and lights. */
 html.holiday .table-felt::before {
-  content: ''; position: absolute; inset: -11px; border-radius: 50%; pointer-events: none;
-  background: repeating-conic-gradient(from 0deg at 50% 50%,
-    #ff5b5b 0deg 2.2deg, transparent 2.2deg 9deg,
-    #ffd166 9deg 11.2deg, transparent 11.2deg 18deg,
-    #4ade80 18deg 20.2deg, transparent 20.2deg 27deg,
-    #60a5fa 27deg 29.2deg, transparent 29.2deg 36deg);
-  -webkit-mask: radial-gradient(closest-side, transparent 0 94%, #000 95% 99%, transparent 100%);
-  mask: radial-gradient(closest-side, transparent 0 94%, #000 95% 99%, transparent 100%);
-  filter: drop-shadow(0 0 3px rgba(255,226,150,0.7));
-  animation: hhGlow 2.6s ease-in-out infinite alternate;
+  content: ''; position: absolute; inset: -13px; border-radius: 50%; pointer-events: none;
+  background:
+    repeating-conic-gradient(from 4deg at 50% 50%, #ff4d4d 0deg 1.1deg, transparent 1.1deg 10deg, #ffd166 10deg 11.1deg, transparent 11.1deg 20deg, #f4f4f4 20deg 21.1deg, transparent 21.1deg 30deg),
+    repeating-conic-gradient(from 0deg at 50% 50%, #1f7a43 0deg 0.5deg, #2fa05a 0.5deg 0.9deg, #155c33 0.9deg 1.4deg, #237f47 1.4deg 1.8deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 0 92.5%, #000 93.5% 99%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 0 92.5%, #000 93.5% 99%, transparent 100%);
+  filter: drop-shadow(0 0 4px rgba(255,226,150,0.45));
 }
 html.newyear .table-felt::before {
-  background: repeating-conic-gradient(from 0deg at 50% 50%,
-    #ffd166 0deg 2.2deg, transparent 2.2deg 9deg,
-    #fff4c7 9deg 11.2deg, transparent 11.2deg 18deg);
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, #ffd166 0deg 2deg, transparent 2deg 8deg, #fff4c7 8deg 9.6deg, transparent 9.6deg 16deg),
+    linear-gradient(#1b2350, #1b2350);
 }
+/* A soft festive glow in the middle of the felt, under the cards. */
+html.xmas .table-felt {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,214,120,0.10) 0%, rgba(255,214,120,0) 45%),
+    radial-gradient(circle at 50% 38%, #1c5540 0%, var(--jade-bg) 42%, var(--jade-bg-dark) 78%, #041009 100%);
+}
+html.newyear .table-felt {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(242,193,78,0.12) 0%, rgba(242,193,78,0) 45%),
+    radial-gradient(circle at 50% 38%, #1c5540 0%, var(--jade-bg) 42%, var(--jade-bg-dark) 78%, #041009 100%);
+}
+/* Drawings in the table's empty corners, under the seats (z-index 3). */
+.hx-table-decor { display: none; }
+html.holiday .hx-table-decor { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+html.holiday .hx-td { position: absolute; opacity: 0.95; }
+html.holiday .hx-td svg { display: block; width: 100%; height: auto; overflow: visible; }
+html.holiday .hx-td-tl { left: 1%;  top: 1%;  width: 15%; max-width: 64px; }
+html.holiday .hx-td-tr { right: 1%; top: 1%;  width: 15%; max-width: 64px; }
+html.holiday .hx-td-bl { left: 0;   bottom: 0; width: 20%; max-width: 86px; }
+html.holiday .hx-td-br { right: 0;  bottom: 0; width: 24%; max-width: 104px; display: flex; align-items: flex-end; }
+html.holiday .hx-td-br svg:first-child:not(:last-child) { width: 40%; margin-right: -6%; }
+html.holiday .hx-td-br svg:last-child:not(:first-child) { width: 64%; }
+html.newyear .hx-td-tl { width: 17%; max-width: 70px; }
+html.newyear .hx-td-tr { width: 13%; max-width: 54px; }
+
+/* Santa hats (Christmas) and party hats (New Year) on every chair. */
+html.holiday .seat-chip { position: relative; }
+html.holiday .seat-chip::before {
+  content: ''; position: absolute; left: -10px; top: -15px; width: 30px; height: 25px;
+  background: var(--hx-hat) center / contain no-repeat; pointer-events: none; z-index: 2;
+  transform: rotate(-18deg);
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35));
+}
+html.newyear .seat-chip::before { left: -6px; top: -20px; width: 22px; height: 28px; transform: rotate(-16deg); }
 
 /* ---- Card backs ---- */
-/* Christmas: candy-cane stripes, red and white, with a gold snowball. */
+/* Christmas: deep red velvet, a gold snowflake, a gold frame. */
 html.xmas {
   --lc-back-bg:
-    radial-gradient(circle at 50% 50%, #fff6e0 0 9%, rgba(242,193,78,0.95) 10% 12%, transparent 13%),
-    repeating-linear-gradient(45deg, #c8141f 0 6px, #f4ede4 6px 9px, #c8141f 9px 15px, #1f9d55 15px 17px),
-    #c8141f;
-  --lc-back-shadow: inset 0 0 0 2px #0f5a31, inset 0 0 0 3px rgba(242,193,78,0.8);
+    radial-gradient(circle at 50% 50%, #fff6d6 0 4%, transparent 5%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,214,102,0.85) 0deg 2.4deg, transparent 2.4deg 60deg),
+    radial-gradient(circle at 50% 50%, transparent 0 19%, rgba(255,214,102,0.7) 20% 22%, transparent 23% 27%, rgba(255,214,102,0.35) 28% 29%, transparent 30%),
+    radial-gradient(circle at 50% 30%, #c4202c 0%, #8f111c 60%, #5e0a12 100%);
+  --lc-back-shadow: inset 0 0 0 2px #4a0710, inset 0 0 0 3px rgba(242,193,78,0.85), inset 0 0 0 5px #4a0710, inset 0 0 0 6px rgba(242,193,78,0.35);
 }
-/* New Year: midnight blue scattered with gold stars, a gold ring in the
-   middle. */
+/* New Year: midnight blue, gold stars, a gold ring and fan. */
 html.newyear {
   --lc-back-bg:
-    radial-gradient(circle at 50% 50%, rgba(255,214,102,0.85) 0 5%, transparent 6%),
-    radial-gradient(circle at 50% 50%, transparent 0 16%, rgba(255,214,102,0.55) 17% 19%, transparent 20%),
+    radial-gradient(circle at 50% 50%, rgba(255,214,102,0.9) 0 5%, transparent 6%),
+    radial-gradient(circle at 50% 50%, transparent 0 17%, rgba(255,214,102,0.6) 18% 20%, transparent 21%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,214,102,0.18) 0deg 4deg, transparent 4deg 15deg),
     radial-gradient(circle at 30% 30%, rgba(255,226,150,0.85) 0 1px, transparent 1.6px) 0 0 / 11px 11px,
-    radial-gradient(circle at 70% 75%, rgba(255,255,255,0.55) 0 0.8px, transparent 1.3px) 0 0 / 15px 15px,
     linear-gradient(160deg, #1b2556 0%, #0a0f2a 100%);
-  --lc-back-shadow: inset 0 0 0 2px #070b1f, inset 0 0 0 3px rgba(242,193,78,0.8);
+  --lc-back-shadow: inset 0 0 0 2px #070b1f, inset 0 0 0 3px rgba(242,193,78,0.85);
 }
 
-/* ---- The opening screen ----
-   index.html sets the classes before the first paint, so this is there from
-   the first frame: a winter night with snow and fairy lights; New Year adds
-   fireworks and a gold 2027. The splash still fades out on its usual timer. */
+/* ==== Game-over and round-result cards ==== */
+html.holiday #overlay-gameover .card-panel,
+html.holiday #overlay-round-result .card-panel { position: relative; overflow: visible; }
+html.holiday #overlay-gameover .card-panel > .hx-strand,
+html.holiday #overlay-round-result .card-panel > .hx-strand { top: -2px; bottom: auto; left: 14px; right: 14px; }
+html.xmas #overlay-gameover .card-panel,
+html.xmas #overlay-round-result .card-panel {
+  border: 1px solid rgba(242,193,78,0.5);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(229,37,44,0.18), rgba(229,37,44,0) 60%),
+    var(--jade-panel);
+}
+html.newyear #overlay-gameover .card-panel,
+html.newyear #overlay-round-result .card-panel {
+  border: 1px solid rgba(242,193,78,0.5);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(242,193,78,0.16), rgba(242,193,78,0) 60%),
+    var(--jade-panel);
+}
+.hx-go { display: none; }
+html.holiday .hx-go { display: block; width: 62px; animation: goPop 0.5s 0.25s cubic-bezier(.2, 1.5, .4, 1) both; }
+html.holiday .hx-go svg { display: block; width: 100%; height: auto; overflow: visible; }
+html.xmas .hx-go-right { width: 54px; }
+html.holiday #overlay-gameover .go-popper { display: none; }
+html.holiday #overlay-gameover .gameover-art { gap: 8px; align-items: flex-end; margin-top: 8px; }
+html.holiday #gameover-title { color: #ffe08a; text-shadow: 0 0 16px rgba(255,214,120,0.35); }
+html.holiday #overlay-gameover > .card-panel[data-fit~="compact"] .hx-go { width: 44px; }
+
+/* ==== The opening screen ==== */
 .intro-holiday { display: none; }
 html.xmas #screen-intro {
-  background: radial-gradient(120% 80% at 50% 45%, #12324d 0%, #08182a 62%, #040b15 100%);
+  background:
+    radial-gradient(80% 50% at 80% 10%, rgba(255,236,190,0.16), rgba(255,236,190,0) 60%),
+    linear-gradient(180deg, #0b1d3a 0%, #122a52 55%, #1b3460 100%);
 }
 html.newyear #screen-intro {
-  background: radial-gradient(120% 80% at 50% 45%, #18214d 0%, #0a0f2a 62%, #04060f 100%);
+  background:
+    radial-gradient(80% 50% at 50% 100%, rgba(242,193,78,0.22), rgba(242,193,78,0) 60%),
+    linear-gradient(180deg, #060a1f 0%, #10183f 60%, #1a2460 100%);
 }
 html.holiday .intro-glow { background: radial-gradient(circle, rgba(255,214,102,0.30), rgba(255,214,102,0) 68%); }
-html.holiday .intro-holiday { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-html.holiday .intro-lights { top: 0; bottom: auto; }
+html.holiday .intro-holiday { display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; z-index: 2; }
+html.holiday .intro-lights { top: 0; bottom: auto; position: fixed; }
+html.holiday .hx-intro-scene { position: fixed; inset: 0; pointer-events: none; z-index: -1; container-type: inline-size; }
+html.holiday .hx-intro-scene .hx-moon { right: 12%; top: 9%; width: 72px; height: 72px; }
+html.holiday .hx-intro-scene .hx-sleigh-path { top: 11%; width: 130px; animation-duration: 7s; animation-delay: 0.2s; }
+html.holiday .hx-intro-ground {
+  position: absolute; left: -10%; right: -10%; bottom: -60px; height: 170px; border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+  background: linear-gradient(180deg, #fff 0%, #dbe8f3 70%, #c2d6e6 100%);
+  box-shadow: 0 -4px 22px rgba(255,255,255,0.25);
+}
+html.holiday .hx-intro-left { position: absolute; left: 4%; bottom: 60px; width: 34%; max-width: 170px; }
+html.holiday .hx-intro-right { position: absolute; right: 6%; bottom: 70px; width: 22%; max-width: 100px; }
+html.holiday .hx-intro-scene svg { display: block; width: 100%; height: auto; overflow: visible; }
+html.holiday .hx-intro-skyline { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; }
+html.holiday .hx-intro-skyline svg { width: 100%; height: 100%; }
 html.holiday .ih-title {
-  position: relative; z-index: 1;
-  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 30px; letter-spacing: 1px;
-  color: #fff6e0; text-shadow: 0 0 18px rgba(255,214,120,0.55);
+  position: relative; z-index: 1; line-height: 1.05;
+  font-family: var(--hx-script); font-weight: 400; font-size: 54px;
+  color: #ffe9a8; text-shadow: 0 0 22px rgba(255,214,120,0.55), 0 2px 0 rgba(0,0,0,0.3);
   opacity: 0; animation: introWordmarkIn 0.6s ease forwards; animation-delay: 0.45s;
 }
-html.newyear .ih-title { color: #f2c14e; }
 html.holiday .ih-year {
   position: relative; z-index: 1;
-  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 46px; letter-spacing: 6px;
-  color: #f2c14e; text-shadow: 0 0 20px rgba(242,193,78,0.55);
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 52px; letter-spacing: 8px;
+  color: #f2c14e; text-shadow: 0 0 22px rgba(242,193,78,0.6);
   opacity: 0; animation: introWordmarkIn 0.6s ease forwards; animation-delay: 0.75s;
 }
 html.xmas .ih-ny, html.newyear .ih-xmas { display: none; }
-html.holiday .ih-snow i { animation-name: hhFallFar; }
-@keyframes hhFallFar {
-  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
-  8%   { opacity: 0.9; }
-  100% { transform: translate3d(24px, 105vh, 0); opacity: 0.6; }
+html.holiday .ih-snow { position: fixed; inset: 0; pointer-events: none; }
+html.newyear .ih-snow { display: none; }
+html.holiday .ih-snow i {
+  position: absolute; top: -10px; border-radius: 50%; background: #fff; opacity: 0.9;
+  animation-name: hxFall; animation-timing-function: linear; animation-iteration-count: infinite;
 }
-html.holiday .ih-snow i:nth-child(1) { left: 3.1%; width: 5px; height: 5px; animation-duration: 5.2s; animation-delay: -3.8s; }
-html.holiday .ih-snow i:nth-child(2) { left: 10.4%; width: 4px; height: 4px; animation-duration: 3.4s; animation-delay: -1.7s; }
-html.holiday .ih-snow i:nth-child(3) { left: 18.0%; width: 3px; height: 3px; animation-duration: 3.5s; animation-delay: -1.7s; }
-html.holiday .ih-snow i:nth-child(4) { left: 25.8%; width: 5px; height: 5px; animation-duration: 3.4s; animation-delay: -1.9s; }
-html.holiday .ih-snow i:nth-child(5) { left: 30.4%; width: 6px; height: 6px; animation-duration: 4.0s; animation-delay: -2.0s; }
-html.holiday .ih-snow i:nth-child(6) { left: 36.3%; width: 3px; height: 3px; animation-duration: 3.4s; animation-delay: -0.9s; }
-html.holiday .ih-snow i:nth-child(7) { left: 43.2%; width: 6px; height: 6px; animation-duration: 4.8s; animation-delay: -3.1s; }
-html.holiday .ih-snow i:nth-child(8) { left: 51.1%; width: 3px; height: 3px; animation-duration: 4.1s; animation-delay: -2.7s; }
-html.holiday .ih-snow i:nth-child(9) { left: 60.8%; width: 6px; height: 6px; animation-duration: 4.0s; animation-delay: -2.4s; }
-html.holiday .ih-snow i:nth-child(10) { left: 64.2%; width: 4px; height: 4px; animation-duration: 5.0s; animation-delay: -0.6s; }
-html.holiday .ih-snow i:nth-child(11) { left: 72.6%; width: 4px; height: 4px; animation-duration: 5.3s; animation-delay: -2.6s; }
-html.holiday .ih-snow i:nth-child(12) { left: 79.8%; width: 6px; height: 6px; animation-duration: 4.5s; animation-delay: -4.0s; }
-html.holiday .ih-snow i:nth-child(13) { left: 88.5%; width: 5px; height: 5px; animation-duration: 3.8s; animation-delay: -1.6s; }
-html.holiday .ih-snow i:nth-child(14) { left: 94.7%; width: 3px; height: 3px; animation-duration: 4.1s; animation-delay: -0.9s; }
+html.holiday .ih-snow i:nth-child(1) { left: 2.8%; width: 6px; height: 6px; animation-duration: 5.9s; animation-delay: -5.5s; }
+html.holiday .ih-snow i:nth-child(2) { left: 9.8%; width: 6px; height: 6px; animation-duration: 6.6s; animation-delay: -1.3s; }
+html.holiday .ih-snow i:nth-child(3) { left: 17.5%; width: 5px; height: 5px; animation-duration: 6.5s; animation-delay: -0.6s; }
+html.holiday .ih-snow i:nth-child(4) { left: 22.6%; width: 3px; height: 3px; animation-duration: 5.8s; animation-delay: -5.2s; }
+html.holiday .ih-snow i:nth-child(5) { left: 31.4%; width: 4px; height: 4px; animation-duration: 5.5s; animation-delay: -2.5s; }
+html.holiday .ih-snow i:nth-child(6) { left: 38.5%; width: 3px; height: 3px; animation-duration: 6.6s; animation-delay: -0.4s; }
+html.holiday .ih-snow i:nth-child(7) { left: 43.8%; width: 6px; height: 6px; animation-duration: 5.1s; animation-delay: -0.2s; }
+html.holiday .ih-snow i:nth-child(8) { left: 51.3%; width: 4px; height: 4px; animation-duration: 6.0s; animation-delay: -1.2s; }
+html.holiday .ih-snow i:nth-child(9) { left: 59.6%; width: 6px; height: 6px; animation-duration: 5.7s; animation-delay: -3.8s; }
+html.holiday .ih-snow i:nth-child(10) { left: 66.6%; width: 3px; height: 3px; animation-duration: 5.5s; animation-delay: -3.0s; }
+html.holiday .ih-snow i:nth-child(11) { left: 73.8%; width: 5px; height: 5px; animation-duration: 5.3s; animation-delay: -1.2s; }
+html.holiday .ih-snow i:nth-child(12) { left: 78.1%; width: 3px; height: 3px; animation-duration: 5.9s; animation-delay: -0.6s; }
+html.holiday .ih-snow i:nth-child(13) { left: 88.4%; width: 3px; height: 3px; animation-duration: 5.5s; animation-delay: -5.3s; }
+html.holiday .ih-snow i:nth-child(14) { left: 92.9%; width: 6px; height: 6px; animation-duration: 6.8s; animation-delay: -0.4s; }
 /* New Year fireworks on the opening screen (the Diwali bursts' keyframes). */
 html.holiday .ih-bursts { display: none; }
-html.newyear .ih-bursts { display: block; }
+html.newyear .ih-bursts { display: block; position: fixed; inset: 0; pointer-events: none; }
 html.newyear .ih-bursts i {
-  position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%;
+  position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, var(--burst, #ffd166) 0deg 3deg, transparent 3deg 14deg);
   -webkit-mask: radial-gradient(circle, transparent 0 40%, #000 42% 50%, transparent 54%);
   mask: radial-gradient(circle, transparent 0 40%, #000 42% 50%, transparent 54%);
   opacity: 0; transform: scale(0.1);
   animation: introBurst 1.3s cubic-bezier(.2,.8,.3,1) forwards;
 }
-html.newyear .ih-bursts i:nth-child(1) { left: 22%; top: 20%; animation-delay: 0.25s; }
-html.newyear .ih-bursts i:nth-child(2) { left: 78%; top: 16%; animation-delay: 0.7s; --burst: #fff4c7; }
-html.newyear .ih-bursts i:nth-child(3) { left: 18%; top: 74%; animation-delay: 1.1s; --burst: #7bdff2; }
-html.newyear .ih-bursts i:nth-child(4) { left: 82%; top: 68%; animation-delay: 1.5s; --burst: #ff6fa5; }
+html.newyear .ih-bursts i:nth-child(1) { left: 22%; top: 18%; animation-delay: 0.25s; }
+html.newyear .ih-bursts i:nth-child(2) { left: 78%; top: 14%; animation-delay: 0.7s; --burst: #fff4c7; }
+html.newyear .ih-bursts i:nth-child(3) { left: 30%; top: 36%; animation-delay: 1.1s; --burst: #7bdff2; }
+html.newyear .ih-bursts i:nth-child(4) { left: 74%; top: 40%; animation-delay: 1.5s; --burst: #ff6fa5; }
 
 @media (prefers-reduced-motion: reduce) {
-  html.holiday #screen-landing .landing-topbar::after, html.holiday .intro-lights,
-  html.holiday .table-felt::before, html.holiday .hh-star, html.holiday .hh-bulbs i,
-  html.holiday .hh-year, html.newyear .ih-bursts i { animation: none; }
-  html.holiday .hh-snow, html.holiday .ih-snow { display: none; }
+  html.holiday .hx-bulb, html.holiday .hx-snowfall i, html.holiday .ih-snow i, html.holiday .hx-star,
+  html.holiday .hx-sleigh-path, html.holiday .hx-wave, html.holiday .hx-tw, html.holiday .hx-glow,
+  html.holiday .hx-burst, html.holiday .hx-p-year, html.holiday .hx-bob, html.holiday .hx-spark,
+  html.newyear .ih-bursts i, html.holiday .hx-go { animation: none; }
+  html.holiday .hx-snowfall, html.holiday .ih-snow, html.holiday .hx-sleigh-path, html.holiday .hx-burst { display: none; }
 }
+
+
+/* ==== The lobby's little scene, at the foot of the panels ==== */
+.hx-lobby-scene { display: none; }
+html.holiday .hx-lobby-scene {
+  display: block; position: relative; height: 118px; margin: 18px 0 4px; pointer-events: none; overflow: hidden;
+  border-radius: 16px;
+}
+html.xmas .hx-lobby-scene { background: linear-gradient(180deg, rgba(15,39,71,0) 0%, rgba(15,39,71,0.55) 100%); }
+html.newyear .hx-lobby-scene { background: radial-gradient(80% 90% at 50% 100%, rgba(242,193,78,0.18), rgba(242,193,78,0) 70%); }
+html.holiday .hx-ls-ground {
+  position: absolute; left: -4%; right: -4%; bottom: -26px; height: 52px; border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, #d9e8f3 100%);
+}
+html.holiday .hx-ls { position: absolute; bottom: 6px; }
+html.holiday .hx-ls svg { display: block; width: 100%; height: auto; overflow: visible; }
+html.holiday .hx-ls-snowman { left: 6%; width: 46px; }
+html.holiday .hx-ls-tree { left: 26%; width: 78px; bottom: 2px; }
+html.holiday .hx-ls-gifts { left: 50%; display: flex; align-items: flex-end; gap: 2px; }
+html.holiday .hx-ls-gifts svg:nth-child(1) { width: 30px; }
+html.holiday .hx-ls-gifts svg:nth-child(2) { width: 24px; }
+html.holiday .hx-ls-santa { right: 6%; width: 74px; bottom: 2px; }
+html.holiday .hx-ls-balloons { left: 6%; width: 58px; bottom: 10px; }
+html.holiday .hx-ls-nycake { right: 8%; width: 70px; }
+html.holiday .hx-ls-year {
+  left: 0; right: 0; bottom: 30px; text-align: center;
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 44px; letter-spacing: 6px; color: #f2c14e;
+  text-shadow: 0 0 18px rgba(242,193,78,0.45);
+}
+@media (max-height: 760px) { html.holiday .hx-lobby-scene { display: none; } }
