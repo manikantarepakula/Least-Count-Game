@@ -57,7 +57,7 @@
   // this phone's storage as lc_holiday_admin, see checkAdminButton), or
   // anyone with the ?theme= preview link. Setting it to true -- here AND in
   // the early copy in index.html -- shows it to everyone on the dates.
-  const HOLIDAY_FOR_EVERYONE = false;
+  const HOLIDAY_FOR_EVERYONE = true;
   function holidayPhase() {
     try {
       const q = new URLSearchParams(window.location.search).get('theme');

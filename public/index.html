@@ -40,7 +40,7 @@
      profile menu sees it -- keep this in step with app.js. -->
 <script>
   (function () {
-    var HOLIDAY_FOR_EVERYONE = false;
+    var HOLIDAY_FOR_EVERYONE = true;
     try {
       var q = new URLSearchParams(location.search).get('theme');
       var p = (q === 'xmas' || q === 'newyear') ? q
@@ -225,7 +225,7 @@
      server.js) can never pair the new markup with the old styles or code.
      The same ?v= is on app.js at the bottom of this file. -->
 
-<link rel="stylesheet" href="style.css?v=holiday-2026-12-19d" />
+<link rel="stylesheet" href="style.css?v=holiday-2026-12-19e" />
 <!-- The 3D icons are inside style.css now (Oct 2026), at the end, broken into
      short lines: as a stylesheet of their own (home-art.css) their very long
      lines did not survive copy-and-paste into GitHub. home-art.css is no
@@ -418,7 +418,7 @@
 <!-- Christmas / New Year artwork (holiday.js): runs here, not deferred, so
      the splash scene above is drawn for its first frame. Does nothing on
      other days. -->
-<script src="holiday.js?v=holiday-2026-12-19d"></script>
+<script src="holiday.js?v=holiday-2026-12-19e"></script>
 
 <div id="screen-landing" class="screen active">
   <div class="landing-topbar">
@@ -1684,7 +1684,7 @@
 <script type="module" src="firebase-init.js"></script>
 <script src="admob-init.js?v=analytics-2026-11-22" defer></script>
 <script type="module" src="revenuecat-init.js"></script>
-<script src="app.js?v=holiday-2026-12-19d" defer></script>
+<script src="app.js?v=holiday-2026-12-19e" defer></script>
 <!-- Fit-to-screen (Oct 2026). Runs after app.js (defer keeps the order) and
      only reads/sets layout: it picks how tight each screen's spacing needs
      to be so the whole screen fits the phone it is on. See the top of the
