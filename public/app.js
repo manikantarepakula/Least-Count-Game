@@ -51,12 +51,9 @@
   // the same reason as isDiwali().
   // ------------------------------------------------------------------
   //
-  // ADMIN TEST FIRST (Dec 2026): while HOLIDAY_FOR_EVERYONE is false, the
-  // dates alone turn nothing on -- only an admin sees the theme, after
-  // choosing it under "Holiday theme (test)" in the profile menu (kept in
-  // this phone's storage as lc_holiday_admin, see checkAdminButton), or
-  // anyone with the ?theme= preview link. Setting it to true -- here AND in
-  // the early copy in index.html -- shows it to everyone on the dates.
+  // Dec 2026: on for everyone on the dates (HOLIDAY_FOR_EVERYONE, here AND
+  // in the early copy in index.html). The ?theme= link still previews either
+  // look. The admin test switch in the profile menu has been removed.
   const HOLIDAY_FOR_EVERYONE = true;
   function holidayPhase() {
     try {
@@ -67,8 +64,10 @@
       const p = sessionStorage.getItem('lc_theme_preview');
       if (p === 'xmas' || p === 'newyear') return p;
       if (p === 'diwali') return '';
-      const a = localStorage.getItem('lc_holiday_admin');
-      if (a === 'xmas' || a === 'newyear') return a;
+      // The admin test switch is gone now that everyone has the theme; a
+      // choice saved on an admin's phone would otherwise stick (New Year
+      // during Christmas), so it is cleared.
+      localStorage.removeItem('lc_holiday_admin');
     } catch (e) { /* no storage: the dates alone decide */ }
     if (!HOLIDAY_FOR_EVERYONE) return '';
     const ist = new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10);
@@ -1342,8 +1341,8 @@
   //   Round 2 -- you play: the coach says what is happening, nothing more,
   //              and after a costly move a one-line tip.
   //
-  // For now it starts only from the test link (?tutorial=new); the old
-  // tutorial stays for everyone else until this one is approved.
+  // Since Dec 2026 it is the tutorial every new player is offered; the old
+  // one is kept only as the fallback when the server cannot make the room.
   // ==================================================================
   const TutorialV2 = (() => {
     const DONE_KEY = 'leastcount_tutorial_done';
@@ -1745,7 +1744,10 @@
     }
     function roundOver(g) {
       if (g.gameOver) { gameOver(g); return; }
-      if (g.roundNumber !== 1 || resultStage) return;
+      // After round 1 the coach has nothing to add over the scorecard; its
+      // last question ("What is your best move?") must not stay on top of it.
+      if (g.roundNumber !== 1) { silence(); return; }
+      if (resultStage) return;
       // After the call and the reveal, when the scorecard is up.
       const o = el('overlay-round-result');
       if (!o || o.classList.contains('hidden')) { later(); return; }
@@ -1758,7 +1760,7 @@
     function gameOver(g) {
       if (finished) return;
       const o = el('overlay-gameover');
-      if (!o || o.classList.contains('hidden')) { later(); return; }
+      if (!o || o.classList.contains('hidden')) { silence(); later(); return; }
       finished = true;
       silence();
       try { localStorage.setItem(DONE_KEY, '1'); } catch (e) { /* session only */ }
@@ -1909,12 +1911,15 @@
   function lessonOn() {
     return (Tutorial.isActive && Tutorial.isActive()) || TutorialV2.isActive();
   }
-  // The new tutorial game, from the test link (?tutorial=new) for now.
-  async function startTutorialV2() {
+  // The new tutorial game: the first-launch offer, and the ?tutorial=new link.
+  async function startTutorialV2(fallback) {
     const name = getPlayerName() || 'You';
     const firebaseIdToken = await currentFirebaseIdToken();
     socket.emit('create_tutorial_room', { name, firebaseIdToken, platform: CLIENT_PLATFORM }, (res) => {
-      if (!res || !res.ok) return setLandingError((res && res.error) || 'Could not start the tutorial. Try again.');
+      if (!res || !res.ok) {
+        if (typeof fallback === 'function') return fallback();
+        return setLandingError((res && res.error) || 'Could not start the tutorial. Try again.');
+      }
       try { logAnalytics('tutorial_started', { v: 2 }); } catch (e) { /* never */ }
       saveSession(res.roomCode, res.playerId, res.sessionToken);
       loadChatHistory(res.chatHistory);
@@ -6960,34 +6965,6 @@
         });
       };
       if (close && close.parentNode) close.parentNode.insertBefore(btn, close);
-      // The new tutorial, on test (Nov 2026): admins can try it from here, in
-      // the app as well as on the website (?tutorial=new).
-      const tut = document.createElement('button');
-      tut.id = 'btn-admin-tutorial2';
-      tut.type = 'button';
-      tut.className = 'secondary profile-stats-btn';
-      tut.textContent = 'New tutorial (test)';
-      tut.onclick = () => { if (typeof closeProfileMenu === 'function') closeProfileMenu(); startTutorialV2(); };
-      if (close && close.parentNode) close.parentNode.insertBefore(tut, close);
-      // The Christmas / New Year theme, on test (Dec 2026): admins switch it
-      // on for this phone only -- Off, Christmas, New Year -- and the app
-      // reloads to show it. Players see nothing until HOLIDAY_FOR_EVERYONE.
-      const hol = document.createElement('button');
-      hol.id = 'btn-admin-holiday';
-      hol.type = 'button';
-      hol.className = 'secondary profile-stats-btn';
-      const holNow = () => { try { return localStorage.getItem('lc_holiday_admin') || ''; } catch (e) { return ''; } };
-      const holName = { '': 'Off', xmas: 'Christmas', newyear: 'New Year' };
-      hol.textContent = 'Holiday theme (test): ' + holName[holNow()];
-      hol.onclick = () => {
-        const next = { '': 'xmas', xmas: 'newyear', newyear: '' }[holNow()];
-        try {
-          if (next) localStorage.setItem('lc_holiday_admin', next); else localStorage.removeItem('lc_holiday_admin');
-          sessionStorage.removeItem('lc_theme_preview');
-        } catch (e) { /* nothing to switch */ }
-        window.location.reload();
-      };
-      if (close && close.parentNode) close.parentNode.insertBefore(hol, close);
     });
   }
   function closeProfileMenu() {
@@ -7206,9 +7183,10 @@
       // behind an unlabelled icon. That is the worst possible place to put a
       // wall: before anyone has seen a single card.
       box.classList.add('hidden');
-      if (TUTORIAL_V2_LINK) { startTutorialV2(); return; }   // the new tutorial, on test
-      logAnalytics('tutorial_started');
-      Tutorial.start();
+      // The new tutorial (a real game against two bots) for everyone since
+      // Dec 2026. It needs the server; if the room cannot be made, the old
+      // in-tab tutorial runs instead, so the tap is never wasted.
+      startTutorialV2(() => { logAnalytics('tutorial_started'); Tutorial.start(); });
     };
     if (no) no.onclick = () => { logAnalytics('tutorial_declined'); dismiss(); };
 
