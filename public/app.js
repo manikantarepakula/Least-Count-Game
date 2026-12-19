@@ -4574,15 +4574,20 @@
     // The picture: Santa, the tree, gifts, the cake and a snowman under the
     // moon (Christmas); 2027 over a city under fireworks, balloons, the clock
     // and a New Year cake (New Year). Drawn in holiday.js.
+    // Christmas is a snowy night across the whole screen (holiday.js), so its
+    // panel is only the countdown and the invite, in frosted glass.
     let scene = '';
-    try { scene = window.LCHoliday ? window.LCHoliday.art(hol === 'xmas' ? 'xmasScene' : 'nyScene') : ''; } catch (e) { scene = ''; }
+    if (hol === 'xmas') box.classList.add('hh-slim');
+    else {
+      try { scene = window.LCHoliday ? window.LCHoliday.art('nyScene') : ''; } catch (e) { scene = ''; }
+    }
     const title = hol === 'xmas' ? 'Merry Christmas' : 'Happy New Year';
     const line = hol === 'xmas'
       ? 'Holidays are for cards. Get the whole gang on one table.'
       : 'Ring in 2027 with a win. One last table with your people.';
-    const btn = hol === 'xmas' ? '🎄 Invite friends to play' : '🎉 Invite friends to play';
+    const btn = hol === 'xmas' ? '🎄 Invite friends for a Christmas game' : '🎉 Invite friends to play';
     box.innerHTML = scene
-      + '<h3 class="hh-title">' + title + '</h3>'
+      + (hol === 'xmas' ? '' : '<h3 class="hh-title">' + title + '</h3>')
       + '<p class="hh-count" id="hh-count"></p>'
       + '<p class="hh-line">' + line + '</p>'
       + '<button id="btn-holiday-invite" class="primary hh-btn" type="button">' + btn + '</button>';

@@ -7638,3 +7638,195 @@ html.holiday .hx-ls-year {
   text-shadow: 0 0 18px rgba(242,193,78,0.45);
 }
 @media (max-height: 760px) { html.holiday .hx-lobby-scene { display: none; } }
+
+/* ==========================================================================
+   SNOWY NIGHT -- the Christmas look (Dec 2026 redesign)
+   ==========================================================================
+   Christmas is not decorations stuck on the usual screens: the screens
+   become a winter night. holiday.js puts .hx-night (sky, moon, stars, two
+   layers of falling snow, a snowy village with warm windows) behind Home,
+   the lobby and the game; everything in front turns to frosted glass with
+   snow settled on top. On the game screen the felt goes winter blue, banked
+   with snow round the rim, lit like moonlight in the middle. Card faces,
+   sizes and every game timing are unchanged.
+   ========================================================================== */
+html.xmas { --frost: rgba(255,255,255,0.11); --frost-hi: rgba(255,255,255,0.17); --frost-line: rgba(255,255,255,0.32); }
+
+/* ---- The night itself ---- */
+html.xmas #screen-landing.screen.active,
+html.xmas #screen-lobby.screen.active { background: #081530; }
+html.xmas #screen-game.screen.active { background: #071228; position: relative; isolation: isolate; }
+html.xmas #screen-game > .hx-night { z-index: -1; }
+html.xmas .hx-night { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+html.xmas .hx-night-sky {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(70% 40% at 82% 8%, rgba(214,228,255,0.20), rgba(214,228,255,0) 70%),
+    radial-gradient(90% 50% at 20% 30%, rgba(90,120,220,0.18), rgba(90,120,220,0) 70%),
+    linear-gradient(180deg, #050d22 0%, #0b1d45 45%, #16336a 75%, #1f4580 100%);
+}
+html.xmas .hx-night .hx-moon { right: 9%; top: 74px; width: 58px; height: 58px; }
+html.xmas .hx-night .hx-sleigh-path { top: 86px; width: 110px; animation-duration: 18s; animation-delay: 3s; }
+html.xmas .hx-night { container-type: inline-size; }
+html.xmas .hx-night-village { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; }
+html.xmas .hx-night-village svg { display: block; width: 100%; height: 100%; }
+html.xmas .hx-win { animation: hxWin 4s ease-in-out infinite alternate; }
+@keyframes hxWin { 0% { opacity: 0.8; } 100% { opacity: 1; } }
+html.xmas .hx-smoke { animation: hxSmoke 4s ease-out infinite; transform-box: fill-box; }
+@keyframes hxSmoke { 0% { transform: translateY(0); opacity: 0.9; } 100% { transform: translateY(-10px); opacity: 0; } }
+html.xmas .hx-flakes { position: absolute; inset: 0; }
+html.xmas .hx-flakes i {
+  position: absolute; top: -12px; border-radius: 50%; background: #fff;
+  animation-name: hxFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+html.xmas .hx-far i { opacity: 0.55; }
+html.xmas .hx-near i { opacity: 0.9; box-shadow: 0 0 6px rgba(255,255,255,0.7); }
+/* No colour-bulb strands on the snowy night; it is a quieter, softer look. */
+html.xmas .hx-strand:not(.intro-lights) { display: none; }
+
+/* ---- Home: frosted glass on the night ---- */
+html.xmas #screen-landing .landing-topbar,
+html.xmas #screen-lobby .landing-topbar { background: transparent; border-bottom: 0; }
+html.xmas .landing-wordmark {
+  background: linear-gradient(180deg, #ffffff 0%, #dbe9ff 55%, #a9c4ea 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 10px rgba(190,215,255,0.55));
+}
+html.xmas .landing-wordmark::before { filter: none; }
+html.xmas #screen-landing .landing-topbar .icon-btn,
+html.xmas #screen-landing .landing-avatar,
+html.xmas #screen-lobby .landing-topbar .icon-btn {
+  background: var(--frost); border: 1px solid var(--frost-line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+html.xmas #screen-landing .home-greet-hello { color: #cfe0ff; }
+html.xmas #screen-landing .home-greet-title { color: #fff; text-shadow: 0 2px 14px rgba(120,160,255,0.35); }
+html.xmas #screen-landing { --home-card: var(--frost); --home-card-hover: var(--frost-hi); --home-edge: rgba(4,10,30,0.55); }
+html.xmas #screen-landing .home-mode {
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid var(--frost-line);
+  box-shadow: 0 4px 0 rgba(4,10,30,0.55), 0 12px 28px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+html.xmas #screen-landing .home-mode-sub { color: #cddbf2; }
+html.xmas #screen-landing .home-mode-chev { color: #cfe0ff; }
+/* Icicles under each frosted card. */
+html.xmas #screen-landing .home-mode::after {
+  content: ''; position: absolute; left: 14px; right: 14px; bottom: -9px; height: 10px; pointer-events: none;
+  background:
+    linear-gradient(to bottom right, rgba(220,236,255,0.85) 49%, transparent 51%) 0 0 / 7px 10px repeat-x,
+    linear-gradient(to bottom left, rgba(220,236,255,0.85) 49%, transparent 51%) 7px 0 / 7px 6px repeat-x;
+  -webkit-mask: linear-gradient(90deg, #000 0 8%, transparent 8% 14%, #000 14% 30%, transparent 30% 38%, #000 38% 61%, transparent 61% 70%, #000 70% 92%, transparent 92%);
+  mask: linear-gradient(90deg, #000 0 8%, transparent 8% 14%, #000 14% 30%, transparent 30% 38%, #000 38% 61%, transparent 61% 70%, #000 70% 92%, transparent 92%);
+  opacity: 0.9;
+}
+html.xmas #screen-landing .landing-footer-nav {
+  background: rgba(6,14,36,0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255,255,255,0.12);
+}
+/* The slim Christmas panel: countdown and invite, no picture of its own. */
+html.xmas .home-holiday.hh-slim {
+  background: transparent; border: 0; box-shadow: none; padding: 6px 0 0; margin-top: 18px; overflow: visible;
+}
+html.xmas .home-holiday.hh-slim::after { display: none; }
+html.xmas .hh-slim .hh-count {
+  margin: 0; color: #eaf2ff; background: var(--frost); border: 1px solid var(--frost-line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: none; font-weight: 600;
+}
+html.xmas .hh-slim .hh-line { display: none; }
+html.xmas .hh-slim .hh-btn {
+  margin-top: 12px; padding: 13px 22px;
+  background: linear-gradient(180deg, #ffe08a, #f2c14e); color: #2a1a00;
+  box-shadow: 0 4px 0 #b8862a, 0 10px 24px rgba(0,0,0,0.35), 0 0 24px rgba(255,214,120,0.25);
+}
+
+/* ---- Lobby: the same night, frosted panels ---- */
+html.xmas #screen-lobby .mode-block {
+  background: var(--frost); border: 1px solid var(--frost-line);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.22);
+}
+html.xmas #screen-lobby .landing-body { padding-top: 14px; }
+
+/* ---- The game screen: a table out in the snow ---- */
+html.xmas #screen-game .hx-night-village { height: 150px; opacity: 0.55; }
+html.xmas #screen-game .hx-near { display: none; }
+html.xmas #screen-game .hx-night .hx-moon { top: 60px; right: 4%; width: 40px; height: 40px; opacity: 0.85; }
+html.xmas .table-felt {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(210,230,255,0.22) 0%, rgba(210,230,255,0) 42%),
+    radial-gradient(circle at 50% 50%, transparent 0 60%, rgba(220,236,255,0.10) 75%, rgba(230,242,255,0.28) 100%),
+    radial-gradient(circle at 50% 40%, #1f5a8f 0%, #164576 50%, #0d2d55 100%);
+  border: 0;
+  box-shadow: inset 0 0 30px rgba(0,10,40,0.55), 0 18px 40px rgba(0,0,0,0.55);
+}
+html.xmas .table-felt::after {
+  inset: 6%; border: 1px dashed rgba(220,236,255,0.22);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(220,236,255,0.06) 0deg 1deg, transparent 1deg 60deg);
+  -webkit-mask: radial-gradient(circle, #000 0 18%, transparent 30%); mask: radial-gradient(circle, #000 0 18%, transparent 30%);
+}
+/* Snow banked all round the rim, soft and lumpy, catching the light. */
+html.xmas .table-felt::before {
+  content: ''; position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0) 0deg 5deg, rgba(200,220,245,0.55) 5deg 6deg, rgba(255,255,255,0) 6deg 11deg),
+    radial-gradient(closest-side, #ffffff 90%, #e4eef8 96%, #c6d8ec 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent 0 90.5%, #000 92% 100%);
+  mask: radial-gradient(closest-side, transparent 0 90.5%, #000 92% 100%);
+  filter: drop-shadow(0 4px 6px rgba(0,10,40,0.45)) drop-shadow(0 0 10px rgba(200,225,255,0.35));
+}
+html.xmas .pile-label { color: #d6e6ff; }
+html.xmas .seat-chip {
+  background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.38);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0,10,40,0.45), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+html.xmas .seat.active .seat-chip { background: linear-gradient(180deg, #ffe08a, #f2c14e); border-color: #fff3c4; }
+html.xmas .hand {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html.xmas .game-top .tiny, html.xmas .game-top .btn-pair, html.xmas #btn-scores, html.xmas #btn-game-invite {
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+/* Card backs: winter blue with a white snowflake and a silver frame. */
+html.xmas {
+  --lc-back-bg:
+    radial-gradient(circle at 50% 50%, #ffffff 0 4%, transparent 5%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0.92) 0deg 2.2deg, transparent 2.2deg 60deg),
+    radial-gradient(circle at 50% 50%, transparent 0 19%, rgba(255,255,255,0.65) 20% 21.5%, transparent 22.5%),
+    radial-gradient(circle at 50% 30%, #3f86c4 0%, #1f5a8f 60%, #123a66 100%);
+  --lc-back-shadow: inset 0 0 0 2px #0e2d52, inset 0 0 0 3px rgba(230,242,255,0.9);
+}
+
+/* ---- Game over: frosted card, snowman and tree by the trophy ---- */
+html.xmas #overlay-gameover .card-panel,
+html.xmas #overlay-round-result .card-panel {
+  background: linear-gradient(180deg, rgba(22,51,106,0.96), rgba(9,24,58,0.97));
+  border: 1px solid rgba(220,236,255,0.45);
+}
+html.xmas #gameover-title { color: #fff; text-shadow: 0 0 16px rgba(180,210,255,0.55); }
+@media (prefers-reduced-motion: reduce) {
+  html.xmas .hx-flakes, html.xmas .hx-smoke { display: none; }
+  html.xmas .hx-win { animation: none; }
+}
+/* Snowy night: fitting the village round each screen's own furniture. */
+html.xmas #screen-landing .hx-night-village { bottom: 52px; }
+html.xmas #screen-landing .hx-night::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #eef5fc;
+}
+html.xmas #screen-lobby .hx-night .hx-moon { display: none; }
+html.xmas #screen-lobby .hx-night-village { opacity: 0.8; }
+html.xmas #lobby-actions {
+  background: rgba(6,14,36,0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255,255,255,0.14);
+}
+html.xmas #screen-game .hx-night-village,
+html.xmas #screen-game .hx-night .hx-moon,
+html.xmas #screen-game .hx-night .hx-sleigh-path { display: none; }
+html.xmas #screen-game .hx-night-sky {
+  background:
+    radial-gradient(80% 40% at 50% 40%, rgba(120,160,255,0.16), rgba(120,160,255,0) 70%),
+    linear-gradient(180deg, #050d22 0%, #0b1d45 50%, #132c5c 100%);
+}
+html.xmas #screen-landing .landing-footer-nav { background: rgba(6,14,36,0.84); }
+html.xmas .seat-chip { background: rgba(10,26,64,0.62); }

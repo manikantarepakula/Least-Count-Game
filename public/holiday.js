@@ -257,6 +257,96 @@
   A.partyHatURI = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 38"><path d="M15 5 L27 34 L3 34 Z" fill="#3b4cca"/><path d="M11 14 L19 14 L20.6 18 L9.4 18 Z M7.6 22 L22.4 22 L24 26 L6 26 Z" fill="#f2c14e"/><path d="M5 30 L25 30 L26.6 34 L3.4 34 Z" fill="#e5252c"/><circle cx="15" cy="5" r="4" fill="#ffd166"/><path d="M15 1 L15 -3" stroke="#ffd166" stroke-width="1.4"/></svg>');
 
+  // A snowy village at night: far mountains, a hill of pines, cosy houses
+  // with warm windows and chimney smoke, a lamp post, a lit tree and a
+  // snowman in the snow bank at the front.
+  A.snowVillage = function () {
+    var pines = function (list, fill, snow) {
+      return list.map(function (t) {
+        var x = t[0], y = t[1], k = t[2] || 1;
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">'
+          + '<path d="M0 -40 L12 -18 L6 -18 L16 -2 L-16 -2 L-6 -18 L-12 -18 Z" fill="' + fill + '"/>'
+          + '<path d="M0 -40 L6 -29 L-6 -29 Z M-12 -18 L-6 -18 L-9 -15 Z M12 -18 L6 -18 L9 -15 Z M-16 -2 L-8 -2 L-12 1 Z M16 -2 L8 -2 L12 1 Z" fill="' + snow + '"/>'
+          + '<rect x="-2" y="-2" width="4" height="5" fill="#2b1d16"/></g>';
+      }).join('');
+    };
+    var house = function (x, y, w, h, body, d) {
+      var r = '<g transform="translate(' + x + ' ' + y + ')">'
+        + '<rect x="' + (w * 0.62) + '" y="' + (-h - 18) + '" width="7" height="16" fill="#3a2a2a"/>'
+        + '<g class="hx-smoke" style="animation-delay:' + d + 's"><circle cx="' + (w * 0.62 + 3.5) + '" cy="' + (-h - 22) + '" r="3" fill="rgba(220,230,245,.35)"/><circle cx="' + (w * 0.62 + 6) + '" cy="' + (-h - 29) + '" r="4" fill="rgba(220,230,245,.25)"/></g>'
+        + '<rect x="0" y="' + (-h) + '" width="' + w + '" height="' + h + '" fill="' + body + '"/>'
+        + '<path d="M-5 ' + (-h + 2) + ' L' + (w / 2) + ' ' + (-h - 16) + ' L' + (w + 5) + ' ' + (-h + 2) + ' Z" fill="#f4f9ff"/>'
+        + '<path d="M-5 ' + (-h + 2) + ' L' + (w + 5) + ' ' + (-h + 2) + ' L' + (w + 3) + ' ' + (-h + 5) + ' L-3 ' + (-h + 5) + ' Z" fill="#cfdeee"/>';
+      var cols = Math.max(1, Math.floor(w / 13));
+      for (var i = 0; i < cols; i++) {
+        var wx = 5 + i * ((w - 10) / cols) + ((w - 10) / cols - 7) / 2;
+        r += '<rect class="hx-win" x="' + wx.toFixed(1) + '" y="' + (-h + 7) + '" width="7" height="8" rx="1" fill="#ffcf7a"/>';
+      }
+      r += '<rect x="' + (w / 2 - 4) + '" y="-11" width="8" height="11" fill="#2b1d16"/>';
+      return r + '</g>';
+    };
+    var lights = '';
+    [[-9,-28,'#ff6b6b'],[6,-24,'#ffd166'],[-5,-16,'#7bdff2'],[9,-12,'#ff9de2'],[-11,-6,'#ffd166'],[3,-5,'#ff6b6b']].forEach(function (l, i) {
+      lights += '<circle class="hx-tw" style="animation-delay:' + (i * 0.4) + 's" cx="' + l[0] + '" cy="' + l[1] + '" r="1.7" fill="' + l[2] + '"/>';
+    });
+    return '<svg class="hx-village" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+      + '<defs><linearGradient id="hxMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8fb8"/><stop offset="1" stop-color="#3b5a86"/></linearGradient>'
+      + '<linearGradient id="hxHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbe8f5"/><stop offset="1" stop-color="#a9c2dc"/></linearGradient>'
+      + '<linearGradient id="hxBank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3e3f1"/></linearGradient>'
+      + '<radialGradient id="hxLamp"><stop offset="0" stop-color="rgba(255,214,140,.75)"/><stop offset="1" stop-color="rgba(255,214,140,0)"/></radialGradient></defs>'
+      // far mountains with snowy tops
+      + '<path d="M0 120 L40 82 L70 104 L112 60 L150 98 L186 72 L230 108 L270 66 L314 100 L352 76 L400 106 L400 230 L0 230 Z" fill="url(#hxMt)" opacity=".75"/>'
+      + '<path d="M112 60 L124 72 L116 70 L110 76 L104 70 L100 72 Z M270 66 L282 78 L274 76 L268 82 L262 76 L258 78 Z M40 82 L50 92 L42 90 L36 94 Z M352 76 L362 86 L354 84 L348 88 Z" fill="#eef5fc" opacity=".9"/>'
+      // middle hill with pines
+      + '<path d="M0 146 Q70 118 150 136 Q230 112 310 134 Q360 124 400 132 L400 230 L0 230 Z" fill="url(#hxHill)"/>'
+      + pines([[22,146,0.8],[44,140,0.95],[118,136,0.85],[214,128,0.9],[236,132,0.75],[330,134,0.9],[352,138,0.8],[380,136,0.95]], '#1e4b45', '#eef5fc')
+      // the village
+      + house(70, 176, 40, 26, '#6b3f34', 0) + house(124, 170, 30, 22, '#3f5c8a', 1.4) + house(176, 178, 46, 30, '#7a5132', 0.7)
+      + house(258, 172, 34, 24, '#3d6b58', 2.1) + house(306, 178, 42, 28, '#6b3f34', 1.1)
+      // front snow bank
+      + '<path d="M0 182 Q60 168 120 180 Q200 192 270 178 Q340 166 400 180 L400 230 L0 230 Z" fill="url(#hxBank)"/>'
+      // lamp post with a glow
+      + '<circle cx="238" cy="160" r="22" fill="url(#hxLamp)"/>'
+      + '<rect x="236.5" y="160" width="3" height="28" fill="#1f2a3a"/><rect x="232" y="154" width="12" height="8" rx="2" fill="#1f2a3a"/><rect x="234" y="156" width="8" height="5" fill="#ffe3a3"/>'
+      // a lit Christmas tree in the snow
+      + '<g transform="translate(36 202)">'
+      + '<path d="M0 -44 L14 -22 L7 -22 L18 -4 L-18 -4 L-7 -22 L-14 -22 Z" fill="#1c6b45"/>'
+      + '<path d="M0 -44 L6 -34 L-6 -34 Z M-14 -22 L-7 -22 L-10 -19 Z M14 -22 L7 -22 L10 -19 Z" fill="#f4f9ff"/>'
+      + '<rect x="-2.5" y="-4" width="5" height="6" fill="#4a2f1f"/>' + lights
+      + '<path d="M0 -50 L1.6 -46.4 L5.4 -46 L2.6 -43.4 L3.4 -39.6 L0 -41.6 L-3.4 -39.6 L-2.6 -43.4 L-5.4 -46 L-1.6 -46.4 Z" fill="#ffd166"/></g>'
+      // a snowman
+      + '<g transform="translate(362 206)"><circle cx="0" cy="-8" r="10" fill="#fbfdff"/><circle cx="0" cy="-23" r="7" fill="#fbfdff"/>'
+      + '<rect x="-6" y="-33" width="12" height="3" fill="#1b1b1f"/><rect x="-4" y="-40" width="8" height="8" fill="#1b1b1f"/>'
+      + '<path d="M-6 -18 Q0 -15 6 -18 L6 -16 Q0 -13 -6 -16 Z" fill="#e5252c"/><path d="M0 -23 L6 -22 L0 -21 Z" fill="#ff8c1a"/>'
+      + '<circle cx="-2.4" cy="-25" r="1" fill="#1b1b1f"/><circle cx="2.4" cy="-25" r="1" fill="#1b1b1f"/></g>'
+      + '</svg>';
+  };
+
+  // The whole snowy night behind Home and the lobby: sky, moon, stars,
+  // Santa's sleigh now and then, two layers of falling snow, the village.
+  function nightLayer() {
+    var stars = '';
+    for (var i = 0; i < 26; i++) {
+      stars += '<i class="hx-star" style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 55).toFixed(1)
+        + '%;animation-delay:' + (Math.random() * 3).toFixed(2) + 's;transform:scale(' + (0.5 + Math.random() * 0.6).toFixed(2) + ')"></i>';
+    }
+    var flakes = function (n, cls, smin, smax, dmin, dmax) {
+      var f = '<div class="hx-flakes ' + cls + '">';
+      for (var j = 0; j < n; j++) {
+        var sz = smin + Math.random() * (smax - smin);
+        var dur = dmin + Math.random() * (dmax - dmin);
+        f += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + sz.toFixed(1) + 'px;height:' + sz.toFixed(1)
+          + 'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' + (Math.random() * dur).toFixed(1) + 's"></i>';
+      }
+      return f + '</div>';
+    };
+    return '<div class="hx-night" aria-hidden="true"><div class="hx-night-sky">' + stars
+      + '<span class="hx-moon"></span><span class="hx-sleigh-path">' + A.sleigh() + '</span></div>'
+      + flakes(30, 'hx-far', 1.5, 3, 14, 22)
+      + '<div class="hx-night-village">' + A.snowVillage() + '</div>'
+      + flakes(16, 'hx-near', 3.5, 6, 8, 13) + '</div>';
+  }
+
   // ------------------------------------------------------------- SCENES --
   // The Home panel's picture (app.js puts it in the panel).
   A.xmasScene = function () {
@@ -365,6 +455,7 @@
 
   // -------------------------------------------------------- PAGE PARTS --
   function decorate() {
+    if (phase === 'xmas') return decorateSnowyNight();
     // Lights under every top bar (Home, lobby).
     document.querySelectorAll('.landing-topbar').forEach(function (bar) {
       if (bar.querySelector('.hx-strand')) return;
@@ -410,6 +501,22 @@
     document.querySelectorAll('#overlay-gameover .card-panel, #overlay-round-result .card-panel').forEach(function (p) {
       if (!p.querySelector(':scope > .hx-strand')) p.insertAdjacentHTML('afterbegin', strand(8));
     });
+  }
+  // CHRISTMAS: a snowy night (Dec 2026 redesign). Not stickers on the old
+  // look: the screens themselves become a winter night -- the sky, snow and
+  // village behind Home and the lobby, frosted glass in front; and on the
+  // game screen the same night around a table of winter-blue felt banked
+  // with snow (style.css, SNOWY NIGHT).
+  function decorateSnowyNight() {
+    ['screen-landing', 'screen-lobby', 'screen-game'].forEach(function (id) {
+      var s = document.getElementById(id);
+      if (s && !s.querySelector(':scope > .hx-night')) s.insertAdjacentHTML('afterbegin', nightLayer());
+    });
+    var art = document.querySelector('#overlay-gameover .gameover-art');
+    if (art && !art.querySelector('.hx-go')) {
+      art.insertAdjacentHTML('afterbegin', '<span class="hx-go hx-go-left">' + A.snowman() + '</span>');
+      art.insertAdjacentHTML('beforeend', '<span class="hx-go hx-go-right">' + A.tree() + '</span>');
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorate);
   else decorate();
