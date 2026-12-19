@@ -11009,38 +11009,219 @@
     return url.toString();
   }
 
-  function resultShareText(game) {
-    const won = !!game && game.winner === myPlayerId;
-    const groupName = latestRoom && latestRoom.groupName;
-    if (won) {
-      return groupName
-        ? `I just won at Least Count with "${groupName}"! Beat me:`
-        : 'I just won at Least Count! Beat me:';
-    }
-    return 'I just played a game of Least Count. Think you can beat me?';
-  }
-  // Christmas / New Year: the shared result opens with the season's greeting
-  // (resultShareText itself stays as it was, so the plain lines are unchanged).
-  function seasonalShareText(game) {
-    const line = resultShareText(game);
-    const hol = holidayPhase();
-    if (hol === 'xmas') return '🎄 Merry Christmas! ' + line;
-    if (hol === 'newyear') return '🎉 Happy New Year! ' + line;
-    return line;
+  // ------------------------------------------------------------------
+  // The result itself in the share (Dec 2026, after the first version).
+  //
+  // Mani shared a win to WhatsApp and it read "I just played a game of Least
+  // Count. Think you can beat me?" over the home page's generic preview --
+  // a challenge with no result in it. The share now carries the game:
+  //   1. a picture of the result (public/result-card.js): headline, the final
+  //      table with the sharer's row lit up, players and rounds, and a "Can
+  //      you beat me? / PLAY FREE" dare -- made to make whoever sees it want
+  //      to play;
+  //   2. a link to /r/<id>, whose WhatsApp preview IS that picture, with the
+  //      result as its title (the server writes those words from its own copy
+  //      of the game: game/resultCards.js);
+  //   3. the result in the text as well, for anyone who never sees a preview.
+  // Where the phone can attach a picture to a share (Chrome on Android, and
+  // the app once it has the Filesystem plugin) the picture goes as an image
+  // with the text as its caption; everywhere else it is the text and the
+  // link, and the link's preview shows the picture. If the server can't be
+  // reached, it is the text with the plain link, as before.
+  // ------------------------------------------------------------------
+  function ordinalOf(n) {
+    const sfx = ['th', 'st', 'nd', 'rd'];
+    const v = n % 100;
+    return n + (sfx[(v - 20) % 10] || sfx[v] || sfx[0]);
   }
 
+  // The finished game in the order the game-over card shows it.
+  function resultStandings(game) {
+    const standings = Array.isArray(game.standings) && game.standings.length ? game.standings : null;
+    if (standings) {
+      return standings.map((x) => ({ playerId: x.playerId, place: x.place, left: !!x.left, points: Number(game.scores[x.playerId]) || 0 }));
+    }
+    return Object.entries(game.scores || {})
+      .sort((a, b) => ((b[0] === game.winner) - (a[0] === game.winner)) || (a[1] - b[1]))
+      .map(([pid, pts], i) => ({ playerId: pid, place: i + 1, left: false, points: Number(pts) || 0 }));
+  }
+
+  function resultSummary(game) {
+    const list = resultStandings(game);
+    const mine = list.find((x) => x.playerId === myPlayerId);
+    const won = game.winner === myPlayerId;
+    const rounds = (game.roundHistory || []).length || game.roundNumber || 0;
+    const me = getPlayerName() || playerName(myPlayerId) || 'I';
+    return { list, mine, won, rounds, me, count: list.length };
+  }
+
+  function resultShareText(game, link) {
+    const r = resultSummary(game);
+    const groupName = latestRoom && latestRoom.groupName;
+    const where = groupName ? ` with "${groupName}"` : '';
+    const head = r.won
+      ? `🏆 I won at Least Count${where}!`
+      : (r.mine ? `I finished ${ordinalOf(r.mine.place)} of ${r.count} at Least Count${where}.` : `I just played Least Count${where}.`);
+    const medals = ['🥇', '🥈', '🥉'];
+    const table = r.list.slice(0, 3).map((x) => {
+      const badge = x.place <= 3 ? medals[x.place - 1] : `${x.place}.`;
+      return `${badge} ${playerName(x.playerId)} ${x.points}`;
+    }).join('  ');
+    const facts = `${r.count} players · ${r.rounds} round${r.rounds === 1 ? '' : 's'} · lowest points wins`;
+    const dare = r.won ? 'Think you can beat me? Play free 👉' : 'Your turn next? Play free 👉';
+    return `${head}\n${table}\n${facts}\n\n${dare} ${link}`;
+  }
+  // Christmas / New Year: the shared result opens with the season's greeting.
+  function seasonalShareText(game, link) {
+    const text = resultShareText(game, link);
+    const hol = holidayPhase();
+    if (hol === 'xmas') return '🎄 Merry Christmas! ' + text;
+    if (hol === 'newyear') return '🎉 Happy New Year! ' + text;
+    return text;
+  }
+
+  // What the picture shows (see public/result-card.js for the layout).
+  function resultCardData(game) {
+    const r = resultSummary(game);
+    const meName = playerName(myPlayerId) || r.me;
+    const headline = r.won
+      ? `${meName} won!`
+      : (r.mine ? `${meName} finished ${ordinalOf(r.mine.place)}` : 'Game over');
+    // Five rows at most: the top four, and the sharer's own row if they are
+    // further down -- a share should always show the person sharing it.
+    let rows = r.list.slice(0, 5);
+    if (r.mine && r.list.indexOf(r.mine) >= 5) rows = r.list.slice(0, 4).concat([r.mine]);
+    return {
+      headline,
+      subline: `${r.count} players · ${r.rounds} round${r.rounds === 1 ? '' : 's'}`,
+      won: r.won,
+      rows: rows.map((x) => ({ place: x.place, name: playerName(x.playerId), points: x.points, me: x.playerId === myPlayerId, left: x.left })),
+      moreCount: Math.max(0, r.list.length - rows.length),
+      holiday: holidayPhase(),
+      host: new URL(gameHomeLink()).host,
+      titleFont: '',
+    };
+  }
+
+  // The picture, as a JPEG data URL small enough for a link preview
+  // (WhatsApp drops preview images much over 300KB). Uses the app's Cinzel
+  // for the headline when it has loaded, Georgia/serif otherwise.
+  async function drawResultCard(game) {
+    if (!window.LCResultCard) return null;
+    const data = resultCardData(game);
+    try {
+      if (document.fonts && document.fonts.load) {
+        await Promise.race([
+          document.fonts.load("800 60px 'Cinzel'"),
+          new Promise((resolve) => setTimeout(resolve, 500)),
+        ]);
+        if (document.fonts.check("800 60px 'Cinzel'")) data.titleFont = 'Cinzel';
+      }
+    } catch (e) { /* serif it is */ }
+    const canvas = document.createElement('canvas');
+    canvas.width = window.LCResultCard.WIDTH;
+    canvas.height = window.LCResultCard.HEIGHT;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    window.LCResultCard.draw(ctx, data);
+    for (const q of [0.9, 0.8, 0.7, 0.6]) {
+      const url = canvas.toDataURL('image/jpeg', q);
+      if (url.length * 0.75 < 280 * 1024) return url;
+    }
+    return null;
+  }
+
+  // Hands the picture to the server; resolves to the /r/<id> link, or null
+  // (no connection, refused, or slower than a person will wait).
+  function uploadResultCard(image) {
+    return new Promise((resolve) => {
+      if (!image || !socket.connected || !myRoomCode) return resolve(null);
+      // Short: a browser lets a page open the share sheet only for a few
+      // seconds after the tap, so a slow upload must not use that time up.
+      const timer = setTimeout(() => resolve(null), 3500);
+      socket.emit('result_card', { roomCode: myRoomCode, image }, (res) => {
+        clearTimeout(timer);
+        if (!res || !res.ok || !res.id) return resolve(null);
+        resolve(new URL('/r/' + encodeURIComponent(res.id), gameHomeLink()).toString());
+      });
+    });
+  }
+
+  function dataUrlToFile(dataUrl, name) {
+    const bin = atob(dataUrl.split(',')[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([bytes], name, { type: 'image/jpeg' });
+  }
+
+  // Picture + caption through the phone's share sheet, where it can take a
+  // picture. true = shown (or closed by the player); false = can't here.
+  async function sharePictureWithText(image, text) {
+    if (!image) return false;
+    // The app: the Share plugin attaches files by path, so the picture is
+    // written to the app's cache first. Needs @capacitor/filesystem in the
+    // Android build; until then this is skipped and the link preview carries
+    // the picture instead.
+    const cap = window.Capacitor;
+    if (cap && typeof cap.isPluginAvailable === 'function'
+        && cap.isPluginAvailable('Share') && cap.isPluginAvailable('Filesystem')) {
+      try {
+        const written = await cap.Plugins.Filesystem.writeFile({
+          path: 'least-count-result.jpg', data: image.split(',')[1], directory: 'CACHE',
+        });
+        await cap.Plugins.Share.share({ title: 'Least Count', text, files: [written.uri], dialogTitle: 'Share your result' });
+        return true;
+      } catch (e) {
+        if (/cancel/i.test((e && e.message) || '')) return true;
+        // Anything else: fall through to the text share.
+      }
+    }
+    // A browser that can share files (Chrome on Android, Safari on iPhone).
+    if (navigator.share && navigator.canShare) {
+      try {
+        const file = dataUrlToFile(image, 'least-count-result.jpg');
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], text, title: 'Least Count' });
+          return true;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return true;
+      }
+    }
+    return false;
+  }
+
+  let shareResultBusy = false;
   async function shareGameResult() {
     const game = latestGame;
-    if (!game || !game.gameOver) return;
-    const won = game.winner === myPlayerId;
-    const line = seasonalShareText(game);
-    const link = resultShareLink();
-    if (await appShareSheet(line, link)) {
-      logAnalytics('result_shared', { method: 'share', won });
-      return;
+    if (!game || !game.gameOver || shareResultBusy) return;
+    shareResultBusy = true;
+    const btn = document.getElementById('btn-share-result');
+    if (btn) btn.disabled = true;
+    try {
+      const won = game.winner === myPlayerId;
+      let image = null;
+      try { image = await drawResultCard(game); } catch (e) { image = null; }
+      const cardLink = await uploadResultCard(image);
+      // The group's own link stays the destination at a group table: the
+      // /r/ page forwards there, so only the preview changes.
+      const link = cardLink || resultShareLink();
+      const text = seasonalShareText(game, link);
+      if (await sharePictureWithText(image, text)) {
+        logAnalytics('result_shared', { method: 'picture', won, card: !!cardLink });
+        return;
+      }
+      // The text already ends with the link, so it isn't passed again.
+      if (await appShareSheet(text, undefined)) {
+        logAnalytics('result_shared', { method: 'share', won, card: !!cardLink });
+        return;
+      }
+      logAnalytics('result_shared', { method: 'whatsapp', won, card: !!cardLink });
+      openWhatsAppShare(text);
+    } finally {
+      shareResultBusy = false;
+      if (btn) btn.disabled = false;
     }
-    logAnalytics('result_shared', { method: 'whatsapp', won });
-    openWhatsAppShare(`${line}\n${link}`);
   }
 
   // Shown on every finished game except inside a lesson: the tutorial's own
