@@ -7169,3 +7169,306 @@ button.app-promo-x {
   background: transparent; border: 0; box-shadow: none; color: var(--text-muted);
   font-size: 22px; line-height: 1; border-radius: 10px;
 }
+
+
+/* ==========================================================================
+   CHRISTMAS AND NEW YEAR (19 Dec 2026 - 2 Jan 2027)
+   ==========================================================================
+   On only while <html> has the `holiday` class plus `xmas` (19-26 Dec) or
+   `newyear` (27 Dec - 2 Jan), which app.js sets by the date in India (see
+   holidayPhase) -- so it switches itself off on 3 January with no second
+   upload. Gradients and CSS only, like Diwali: no images, nothing to download.
+
+   Made to be kind to everyone at the table:
+     - Nothing flashes. Lights and stars brighten and dim slowly (2 seconds
+       or more a cycle), never strobe.
+     - Nothing here takes a tap during play, and no game timing changes.
+     - The felt stays green and the card faces are untouched, so every card
+       reads exactly as on any other night.
+     - prefers-reduced-motion stops every animation (end of this section).
+
+     - Home: fairy lights under the top bar, a season's greeting, and a
+       panel under the three ways to play (a little tree in the snow for
+       Christmas, a gold 2027 under stars for New Year) with one button:
+       invite friends.
+     - The table: a ring of fairy lights round the rim.
+     - Card backs: candy-cane stripes (Christmas), midnight blue with gold
+       stars (New Year).
+     - A win: red-and-green confetti (Christmas) or fireworks (New Year),
+       in app.js.
+   ========================================================================== */
+
+/* ---- Fairy lights, hanging under the Home top bar ----
+   A dark wire in scallops with a bulb at the bottom of each, red, gold,
+   green and blue in turn (one 120px tile = four scallops). */
+html.holiday #screen-landing .landing-topbar { position: relative; }
+html.holiday #screen-landing .landing-topbar::after,
+html.holiday .intro-lights {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -20px; height: 20px;
+  pointer-events: none; z-index: 2;
+  background:
+    radial-gradient(3px 4.2px at 15px 13px, #ff5b5b 0 70%, transparent 100%) 0 0 / 120px 20px repeat-x,
+    radial-gradient(3px 4.2px at 45px 13px, #ffd166 0 70%, transparent 100%) 0 0 / 120px 20px repeat-x,
+    radial-gradient(3px 4.2px at 75px 13px, #4ade80 0 70%, transparent 100%) 0 0 / 120px 20px repeat-x,
+    radial-gradient(3px 4.2px at 105px 13px, #60a5fa 0 70%, transparent 100%) 0 0 / 120px 20px repeat-x,
+    radial-gradient(circle at 15px -8px, transparent 0 15.3px, #33433b 15.6px 16.6px, transparent 17px) 0 0 / 30px 20px repeat-x;
+  filter: drop-shadow(0 0 3px rgba(255,226,150,0.55));
+  animation: hhGlow 2.6s ease-in-out infinite alternate;
+}
+html.holiday #screen-landing .mode-blocks { margin-top: 16px; }
+@keyframes hhGlow {
+  0%   { filter: drop-shadow(0 0 2px rgba(255,226,150,0.35)) brightness(0.9); }
+  100% { filter: drop-shadow(0 0 5px rgba(255,226,150,0.75)) brightness(1.15); }
+}
+
+/* ---- The holiday panel, in the space under the three ways to play ---- */
+.home-holiday { display: none; }
+html.holiday .home-holiday {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 6px; margin-top: 12px; padding: 14px 16px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(242,193,78,0.5);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+/* Christmas: a deep red night with snow settling at the bottom. */
+html.xmas .home-holiday {
+  background:
+    radial-gradient(130% 40% at 50% 112%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, #6a1019 0%, #3a070d 100%);
+}
+/* New Year: a midnight sky with a gold glow rising from the bottom. */
+html.newyear .home-holiday {
+  background:
+    radial-gradient(120% 85% at 50% 108%, rgba(242,193,78,0.24) 0%, rgba(242,193,78,0) 62%),
+    linear-gradient(180deg, #16204a 0%, #080c22 100%);
+}
+
+/* A little tree: three green tiers, a trunk, a gold star on top and seven
+   bulbs that glow in turn. Border triangles and a clip-path star -- no
+   images. */
+html.holiday .hh-tree { position: relative; z-index: 1; width: 64px; height: 68px; margin-top: 2px; }
+html.holiday .hh-tier {
+  position: absolute; left: 50%; width: 0; height: 0;
+  border-style: solid; border-color: transparent transparent #1f9d55 transparent;
+}
+html.holiday .hh-t1 { top: 10px; border-width: 0 14px 18px; margin-left: -14px; border-bottom-color: #23a85c; }
+html.holiday .hh-t2 { top: 20px; border-width: 0 21px 22px; margin-left: -21px; border-bottom-color: #1c934f; }
+html.holiday .hh-t3 { top: 32px; border-width: 0 28px 26px; margin-left: -28px; border-bottom-color: #167c42; }
+html.holiday .hh-trunk {
+  position: absolute; left: 50%; top: 58px; width: 10px; height: 9px; margin-left: -5px;
+  background: #7a4a21; border-radius: 0 0 2px 2px;
+}
+html.holiday .hh-star {
+  position: absolute; left: 50%; top: 0; width: 15px; height: 15px; margin-left: -7.5px; z-index: 1;
+  background: #ffd166;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: hhStar 2.4s ease-in-out infinite alternate;
+}
+@keyframes hhStar {
+  0%   { transform: scale(0.92); background: #f2c14e; }
+  100% { transform: scale(1.08); background: #fff1b8; }
+}
+html.holiday .hh-bulbs i {
+  position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+  background: var(--bulb, #ff5b5b); box-shadow: 0 0 6px 1px var(--bulb, #ff5b5b);
+  animation: hhBulb 2.2s ease-in-out infinite alternate;
+}
+html.holiday .hh-bulbs i:nth-child(1) { left: 28px; top: 22px; --bulb: #ff5b5b; }
+html.holiday .hh-bulbs i:nth-child(2) { left: 38px; top: 29px; --bulb: #ffd166; animation-delay: 0.6s; }
+html.holiday .hh-bulbs i:nth-child(3) { left: 22px; top: 37px; --bulb: #60a5fa; animation-delay: 1.2s; }
+html.holiday .hh-bulbs i:nth-child(4) { left: 43px; top: 43px; --bulb: #ff7ab8; animation-delay: 0.3s; }
+html.holiday .hh-bulbs i:nth-child(5) { left: 31px; top: 47px; --bulb: #ffd166; animation-delay: 0.9s; }
+html.holiday .hh-bulbs i:nth-child(6) { left: 15px; top: 53px; --bulb: #ff5b5b; animation-delay: 1.5s; }
+html.holiday .hh-bulbs i:nth-child(7) { left: 50px; top: 54px; --bulb: #60a5fa; animation-delay: 0.45s; }
+@keyframes hhBulb {
+  0%   { opacity: 0.55; transform: scale(0.85); }
+  100% { opacity: 1;    transform: scale(1.1); }
+}
+
+/* New Year: a big gold 2027 with a slow shine passing across it. */
+html.holiday .hh-year {
+  position: relative; z-index: 1; margin-top: 2px;
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 44px; line-height: 1;
+  letter-spacing: 4px;
+  background: linear-gradient(100deg, #c99a2e 0%, #f2c14e 35%, #fff4c7 50%, #f2c14e 65%, #c99a2e 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 10px rgba(242,193,78,0.35));
+  animation: hhShine 3.6s ease-in-out infinite;
+}
+@keyframes hhShine {
+  0%   { background-position: 100% 0; }
+  100% { background-position: 0% 0; }
+}
+
+/* Falling snow (Christmas) / twinkling stars (New Year) behind the panel. */
+html.holiday .hh-snow, html.holiday .ih-snow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+html.holiday .hh-snow i, html.holiday .ih-snow i {
+  position: absolute; top: -8px; border-radius: 50%;
+  background: #fff; opacity: 0;
+  animation-name: hhFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+@keyframes hhFall {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  10%  { opacity: 0.9; }
+  85%  { opacity: 0.8; }
+  100% { transform: translate3d(14px, 240px, 0); opacity: 0; }
+}
+html.newyear .hh-snow i {
+  top: auto; background: #ffe08a; box-shadow: 0 0 6px 2px rgba(255,210,120,0.6);
+  animation-name: hhTwinkle; animation-timing-function: ease-in-out;
+}
+@keyframes hhTwinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  50%      { opacity: 0.95; transform: scale(1); }
+}
+html.holiday .hh-snow i:nth-child(1) { left: 3.3%; width: 3px; height: 3px; animation-duration: 6.6s; animation-delay: -4.3s; }
+html.holiday .hh-snow i:nth-child(2) { left: 13.3%; width: 4px; height: 4px; animation-duration: 6.4s; animation-delay: -3.7s; }
+html.holiday .hh-snow i:nth-child(3) { left: 18.1%; width: 3px; height: 3px; animation-duration: 7.7s; animation-delay: -0.5s; }
+html.holiday .hh-snow i:nth-child(4) { left: 28.2%; width: 4px; height: 4px; animation-duration: 6.2s; animation-delay: -3.5s; }
+html.holiday .hh-snow i:nth-child(5) { left: 36.5%; width: 5px; height: 5px; animation-duration: 8.3s; animation-delay: -0.5s; }
+html.holiday .hh-snow i:nth-child(6) { left: 42.2%; width: 4px; height: 4px; animation-duration: 6.9s; animation-delay: -3.8s; }
+html.holiday .hh-snow i:nth-child(7) { left: 51.2%; width: 4px; height: 4px; animation-duration: 6.6s; animation-delay: -0.8s; }
+html.holiday .hh-snow i:nth-child(8) { left: 60.2%; width: 4px; height: 4px; animation-duration: 8.7s; animation-delay: -0.9s; }
+html.holiday .hh-snow i:nth-child(9) { left: 67.5%; width: 3px; height: 3px; animation-duration: 8.2s; animation-delay: -0.5s; }
+html.holiday .hh-snow i:nth-child(10) { left: 76.5%; width: 4px; height: 4px; animation-duration: 8.0s; animation-delay: -4.3s; }
+html.holiday .hh-snow i:nth-child(11) { left: 83.9%; width: 4px; height: 4px; animation-duration: 9.7s; animation-delay: -3.5s; }
+html.holiday .hh-snow i:nth-child(12) { left: 93.2%; width: 4px; height: 4px; animation-duration: 8.8s; animation-delay: -2.1s; }
+html.newyear .hh-snow i:nth-child(odd)  { top: 12%; }
+html.newyear .hh-snow i:nth-child(3n)   { top: 40%; }
+html.newyear .hh-snow i:nth-child(even) { top: 66%; }
+
+/* Georgia, as on the Diwali panel (Cinzel only has the letters of LEAST
+   COUNT). */
+html.holiday .hh-title {
+  position: relative; z-index: 1; margin: 6px 0 0;
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 22px;
+  letter-spacing: 1px; color: #fff6e0;
+  text-shadow: 0 0 14px rgba(255,214,120,0.45);
+}
+html.newyear .hh-title { color: var(--gold-bright, #f2c14e); }
+html.holiday .hh-line {
+  position: relative; z-index: 1; margin: 0; max-width: 290px;
+  font-size: 13px; line-height: 1.35; color: rgba(255,244,230,0.88);
+}
+html.holiday .hh-btn {
+  position: relative; z-index: 1;
+  width: auto; margin-top: 8px; padding: 11px 20px; font-size: 14.5px;
+}
+/* Short phones: keep the picture and the button, drop the sentence. */
+@media (max-height: 700px) { html.holiday .hh-line { display: none; } }
+@media (max-height: 600px) { html.holiday .hh-tree, html.holiday .hh-year, html.holiday .hh-snow { display: none; } }
+
+/* ---- The table: a ring of fairy lights round the rim ----
+   Dots of red, gold, green and blue every 9 degrees, cut to a thin ring by
+   the mask. Nothing in the middle of the felt changes. */
+html.holiday .table-felt::before {
+  content: ''; position: absolute; inset: -11px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 50%,
+    #ff5b5b 0deg 2.2deg, transparent 2.2deg 9deg,
+    #ffd166 9deg 11.2deg, transparent 11.2deg 18deg,
+    #4ade80 18deg 20.2deg, transparent 20.2deg 27deg,
+    #60a5fa 27deg 29.2deg, transparent 29.2deg 36deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 0 94%, #000 95% 99%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 0 94%, #000 95% 99%, transparent 100%);
+  filter: drop-shadow(0 0 3px rgba(255,226,150,0.7));
+  animation: hhGlow 2.6s ease-in-out infinite alternate;
+}
+html.newyear .table-felt::before {
+  background: repeating-conic-gradient(from 0deg at 50% 50%,
+    #ffd166 0deg 2.2deg, transparent 2.2deg 9deg,
+    #fff4c7 9deg 11.2deg, transparent 11.2deg 18deg);
+}
+
+/* ---- Card backs ---- */
+/* Christmas: candy-cane stripes, red and white, with a gold snowball. */
+html.xmas {
+  --lc-back-bg:
+    radial-gradient(circle at 50% 50%, #fff6e0 0 9%, rgba(242,193,78,0.95) 10% 12%, transparent 13%),
+    repeating-linear-gradient(45deg, #c8141f 0 6px, #f4ede4 6px 9px, #c8141f 9px 15px, #1f9d55 15px 17px),
+    #c8141f;
+  --lc-back-shadow: inset 0 0 0 2px #0f5a31, inset 0 0 0 3px rgba(242,193,78,0.8);
+}
+/* New Year: midnight blue scattered with gold stars, a gold ring in the
+   middle. */
+html.newyear {
+  --lc-back-bg:
+    radial-gradient(circle at 50% 50%, rgba(255,214,102,0.85) 0 5%, transparent 6%),
+    radial-gradient(circle at 50% 50%, transparent 0 16%, rgba(255,214,102,0.55) 17% 19%, transparent 20%),
+    radial-gradient(circle at 30% 30%, rgba(255,226,150,0.85) 0 1px, transparent 1.6px) 0 0 / 11px 11px,
+    radial-gradient(circle at 70% 75%, rgba(255,255,255,0.55) 0 0.8px, transparent 1.3px) 0 0 / 15px 15px,
+    linear-gradient(160deg, #1b2556 0%, #0a0f2a 100%);
+  --lc-back-shadow: inset 0 0 0 2px #070b1f, inset 0 0 0 3px rgba(242,193,78,0.8);
+}
+
+/* ---- The opening screen ----
+   index.html sets the classes before the first paint, so this is there from
+   the first frame: a winter night with snow and fairy lights; New Year adds
+   fireworks and a gold 2027. The splash still fades out on its usual timer. */
+.intro-holiday { display: none; }
+html.xmas #screen-intro {
+  background: radial-gradient(120% 80% at 50% 45%, #12324d 0%, #08182a 62%, #040b15 100%);
+}
+html.newyear #screen-intro {
+  background: radial-gradient(120% 80% at 50% 45%, #18214d 0%, #0a0f2a 62%, #04060f 100%);
+}
+html.holiday .intro-glow { background: radial-gradient(circle, rgba(255,214,102,0.30), rgba(255,214,102,0) 68%); }
+html.holiday .intro-holiday { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+html.holiday .intro-lights { top: 0; bottom: auto; }
+html.holiday .ih-title {
+  position: relative; z-index: 1;
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 30px; letter-spacing: 1px;
+  color: #fff6e0; text-shadow: 0 0 18px rgba(255,214,120,0.55);
+  opacity: 0; animation: introWordmarkIn 0.6s ease forwards; animation-delay: 0.45s;
+}
+html.newyear .ih-title { color: #f2c14e; }
+html.holiday .ih-year {
+  position: relative; z-index: 1;
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 46px; letter-spacing: 6px;
+  color: #f2c14e; text-shadow: 0 0 20px rgba(242,193,78,0.55);
+  opacity: 0; animation: introWordmarkIn 0.6s ease forwards; animation-delay: 0.75s;
+}
+html.xmas .ih-ny, html.newyear .ih-xmas { display: none; }
+html.holiday .ih-snow i { animation-name: hhFallFar; }
+@keyframes hhFallFar {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  8%   { opacity: 0.9; }
+  100% { transform: translate3d(24px, 105vh, 0); opacity: 0.6; }
+}
+html.holiday .ih-snow i:nth-child(1) { left: 3.1%; width: 5px; height: 5px; animation-duration: 5.2s; animation-delay: -3.8s; }
+html.holiday .ih-snow i:nth-child(2) { left: 10.4%; width: 4px; height: 4px; animation-duration: 3.4s; animation-delay: -1.7s; }
+html.holiday .ih-snow i:nth-child(3) { left: 18.0%; width: 3px; height: 3px; animation-duration: 3.5s; animation-delay: -1.7s; }
+html.holiday .ih-snow i:nth-child(4) { left: 25.8%; width: 5px; height: 5px; animation-duration: 3.4s; animation-delay: -1.9s; }
+html.holiday .ih-snow i:nth-child(5) { left: 30.4%; width: 6px; height: 6px; animation-duration: 4.0s; animation-delay: -2.0s; }
+html.holiday .ih-snow i:nth-child(6) { left: 36.3%; width: 3px; height: 3px; animation-duration: 3.4s; animation-delay: -0.9s; }
+html.holiday .ih-snow i:nth-child(7) { left: 43.2%; width: 6px; height: 6px; animation-duration: 4.8s; animation-delay: -3.1s; }
+html.holiday .ih-snow i:nth-child(8) { left: 51.1%; width: 3px; height: 3px; animation-duration: 4.1s; animation-delay: -2.7s; }
+html.holiday .ih-snow i:nth-child(9) { left: 60.8%; width: 6px; height: 6px; animation-duration: 4.0s; animation-delay: -2.4s; }
+html.holiday .ih-snow i:nth-child(10) { left: 64.2%; width: 4px; height: 4px; animation-duration: 5.0s; animation-delay: -0.6s; }
+html.holiday .ih-snow i:nth-child(11) { left: 72.6%; width: 4px; height: 4px; animation-duration: 5.3s; animation-delay: -2.6s; }
+html.holiday .ih-snow i:nth-child(12) { left: 79.8%; width: 6px; height: 6px; animation-duration: 4.5s; animation-delay: -4.0s; }
+html.holiday .ih-snow i:nth-child(13) { left: 88.5%; width: 5px; height: 5px; animation-duration: 3.8s; animation-delay: -1.6s; }
+html.holiday .ih-snow i:nth-child(14) { left: 94.7%; width: 3px; height: 3px; animation-duration: 4.1s; animation-delay: -0.9s; }
+/* New Year fireworks on the opening screen (the Diwali bursts' keyframes). */
+html.holiday .ih-bursts { display: none; }
+html.newyear .ih-bursts { display: block; }
+html.newyear .ih-bursts i {
+  position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--burst, #ffd166) 0deg 3deg, transparent 3deg 14deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 40%, #000 42% 50%, transparent 54%);
+  mask: radial-gradient(circle, transparent 0 40%, #000 42% 50%, transparent 54%);
+  opacity: 0; transform: scale(0.1);
+  animation: introBurst 1.3s cubic-bezier(.2,.8,.3,1) forwards;
+}
+html.newyear .ih-bursts i:nth-child(1) { left: 22%; top: 20%; animation-delay: 0.25s; }
+html.newyear .ih-bursts i:nth-child(2) { left: 78%; top: 16%; animation-delay: 0.7s; --burst: #fff4c7; }
+html.newyear .ih-bursts i:nth-child(3) { left: 18%; top: 74%; animation-delay: 1.1s; --burst: #7bdff2; }
+html.newyear .ih-bursts i:nth-child(4) { left: 82%; top: 68%; animation-delay: 1.5s; --burst: #ff6fa5; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.holiday #screen-landing .landing-topbar::after, html.holiday .intro-lights,
+  html.holiday .table-felt::before, html.holiday .hh-star, html.holiday .hh-bulbs i,
+  html.holiday .hh-year, html.newyear .ih-bursts i { animation: none; }
+  html.holiday .hh-snow, html.holiday .ih-snow { display: none; }
+}

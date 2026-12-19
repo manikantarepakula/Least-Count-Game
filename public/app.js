@@ -28,6 +28,50 @@
   }
   if (isDiwali()) document.documentElement.classList.add('diwali');
 
+  // ------------------------------------------------------------------
+  // CHRISTMAS AND NEW YEAR (Dec 2026 - Jan 2027). Built the same way as
+  // Diwali above: on and off by the date in India, so taking it down needs
+  // no second upload. Two phases:
+  //   'xmas'     19-26 December          Merry Christmas: fairy lights, snow,
+  //                                      red-and-green card backs
+  //   'newyear'  27 December - 2 January Happy New Year 2027: gold, stars,
+  //                                      fireworks on a win
+  // Both put `holiday` on <html>, plus `xmas` or `newyear` (the HOLIDAY
+  // section at the end of style.css). From 3 January it is all gone.
+  //
+  // Deliberately lighter than Diwali: no change to any game timing (the
+  // Diwali bomb lengthened the LEAST COUNT call; nothing here does), nothing
+  // that takes a tap during play, and every animation stops under
+  // prefers-reduced-motion.
+  //
+  // Preview on any day with ?theme=xmas or ?theme=newyear (remembered for
+  // that tab, like ?theme=diwali); ?theme=off clears it. A Diwali preview
+  // in the same tab wins over the dates, so the two never show together.
+  // A function declaration reading only the URL, storage and the clock, for
+  // the same reason as isDiwali().
+  // ------------------------------------------------------------------
+  function holidayPhase() {
+    try {
+      const q = new URLSearchParams(window.location.search).get('theme');
+      if (q === 'xmas' || q === 'newyear') sessionStorage.setItem('lc_theme_preview', q);
+      if (q === 'off') sessionStorage.removeItem('lc_theme_preview');
+      if (q === 'diwali') return '';
+      const p = sessionStorage.getItem('lc_theme_preview');
+      if (p === 'xmas' || p === 'newyear') return p;
+      if (p === 'diwali') return '';
+    } catch (e) { /* no storage: the dates alone decide */ }
+    const ist = new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10);
+    if (ist >= '2026-12-19' && ist <= '2026-12-26') return 'xmas';
+    if (ist >= '2026-12-27' && ist <= '2027-01-02') return 'newyear';
+    return '';
+  }
+  // app.js has the last word over index.html's early copy: clear, then set.
+  (function applyHolidayClass() {
+    const p = holidayPhase();
+    document.documentElement.classList.remove('holiday', 'xmas', 'newyear');
+    if (p) document.documentElement.classList.add('holiday', p);
+  })();
+
   // Which build is this player actually on? The same server and the same
   // web code back both the website and the Capacitor-wrapped Android app,
   // so without this flag the two are indistinguishable server-side -- which
@@ -4449,6 +4493,13 @@
       el.textContent = (name ? 'Happy Diwali, ' + name : 'Happy Diwali') + ' 🪔';
       return;
     }
+    // Christmas / New Year: the festival greeting in place of the time of day.
+    const hol = holidayPhase();
+    if (hol) {
+      const hi = hol === 'xmas' ? 'Merry Christmas' : 'Happy New Year';
+      el.textContent = (name ? hi + ', ' + name : hi) + (hol === 'xmas' ? ' 🎄' : ' 🎉');
+      return;
+    }
     el.textContent = name ? part + ', ' + name : part;
   }
   updateHomeGreeting();
@@ -4480,6 +4531,45 @@
     // missing name is asked for first), then the WhatsApp nudge in the lobby.
     box.querySelector('#btn-diwali-invite').addEventListener('click', () => {
       try { logAnalytics('diwali_invite_tapped'); } catch (e) { /* never in the way */ }
+      inviteNudgePending = true;
+      document.getElementById('btn-create').click();
+    });
+  })();
+  // Christmas / New Year: the same space as the Diwali panel, with the same
+  // one thing to do -- start a table and send the invite. A small CSS tree
+  // with twinkling lights and snow for Christmas, a gold 2027 with stars for
+  // the New Year. Built here, like the Diwali panel, so it exists only on
+  // those days.
+  (function addHolidayPanel() {
+    const hol = holidayPhase();
+    if (!hol) return;
+    const pane = document.getElementById('pane-quick');
+    const modes = pane && pane.querySelector('.home-modes');
+    if (!pane || !modes || document.getElementById('home-holiday')) return;
+    const box = document.createElement('div');
+    box.id = 'home-holiday';
+    box.className = 'home-holiday';
+    const snow = '<div class="hh-snow" aria-hidden="true">' + '<i></i>'.repeat(12) + '</div>';
+    const art = hol === 'xmas'
+      ? '<div class="hh-tree" aria-hidden="true"><span class="hh-star"></span>'
+        + '<span class="hh-tier hh-t1"></span><span class="hh-tier hh-t2"></span><span class="hh-tier hh-t3"></span>'
+        + '<span class="hh-trunk"></span>'
+        + '<span class="hh-bulbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>'
+      : '<div class="hh-year" aria-hidden="true">2027</div>';
+    const title = hol === 'xmas' ? 'Merry Christmas!' : 'Happy New Year!';
+    const line = hol === 'xmas'
+      ? 'Holidays are for cards. Get the whole gang on one table.'
+      : 'Ring in 2027 with a win. One last table with your people.';
+    const btn = hol === 'xmas' ? '🎄 Invite friends to play' : '🎉 Invite friends to play';
+    box.innerHTML = snow + art
+      + '<h3 class="hh-title">' + title + '</h3>'
+      + '<p class="hh-line">' + line + '</p>'
+      + '<button id="btn-holiday-invite" class="primary hh-btn" type="button">' + btn + '</button>';
+    modes.insertAdjacentElement('afterend', box);
+    // Same path as the Diwali button: Play with Friends -> Create Room, then
+    // the WhatsApp nudge in the lobby.
+    box.querySelector('#btn-holiday-invite').addEventListener('click', () => {
+      try { logAnalytics('holiday_invite_tapped', { phase: hol }); } catch (e) { /* never in the way */ }
       inviteNudgePending = true;
       document.getElementById('btn-create').click();
     });
@@ -5968,6 +6058,15 @@
       return groupName
         ? `🪔 Happy Diwali! ${lead} to play Least Count with "${groupName}".\n${link}`
         : `🪔 Happy Diwali! ${lead} to a Diwali game of Least Count. Room code: ${myRoomCode}\n${link}`;
+    }
+    // Christmas / New Year: the same, with the season's greeting.
+    const hol = holidayPhase();
+    if (hol) {
+      const hi = hol === 'xmas' ? '🎄 Merry Christmas!' : '🎉 Happy New Year!';
+      const what = hol === 'xmas' ? 'a Christmas game' : 'a New Year game';
+      return groupName
+        ? `${hi} ${lead} to play Least Count with "${groupName}".\n${link}`
+        : `${hi} ${lead} to ${what} of Least Count. Room code: ${myRoomCode}\n${link}`;
     }
     return groupName
       ? `${lead} to play Least Count with "${groupName}".\n${link}`
@@ -10497,6 +10596,9 @@
   function launchConfetti(opts) {
     opts = opts || {};
     if (isDiwali()) { launchFireworks(opts.pieces ? { bursts: 3, durationMs: 2000 } : {}); return; }
+    // New Year: fireworks too (the same sky shots). Christmas keeps the
+    // confetti, in red, green, gold and snow white (colors below).
+    if (holidayPhase() === 'newyear') { launchFireworks(opts.pieces ? { bursts: 3, durationMs: 2000 } : {}); return; }
     if (confettiRunning) return;
     const canvas = document.getElementById('confetti-canvas');
     const ctx = canvas.getContext('2d');
@@ -10509,7 +10611,9 @@
     // Matches the current jade/gold/red design tokens (style.css :root) --
     // this used to still be the pre-redesign gold/green/purple palette,
     // clashing with the theme for the ~3 seconds it's on screen.
-    const colors = ['#d4a017', '#f2c14e', '#e5252c', '#a8151a', '#ffffff'];
+    const colors = holidayPhase() === 'xmas'
+      ? ['#e5252c', '#a8151a', '#1f9d55', '#2fbf71', '#f2c14e', '#ffffff']
+      : ['#d4a017', '#f2c14e', '#e5252c', '#a8151a', '#ffffff'];
     const pieces = Array.from({ length: opts.pieces || 140 }, () => ({
       x: Math.random() * canvas.width,
       y: -20 - Math.random() * canvas.height * 0.5,
@@ -10864,12 +10968,21 @@
     }
     return 'I just played a game of Least Count. Think you can beat me?';
   }
+  // Christmas / New Year: the shared result opens with the season's greeting
+  // (resultShareText itself stays as it was, so the plain lines are unchanged).
+  function seasonalShareText(game) {
+    const line = resultShareText(game);
+    const hol = holidayPhase();
+    if (hol === 'xmas') return '🎄 Merry Christmas! ' + line;
+    if (hol === 'newyear') return '🎉 Happy New Year! ' + line;
+    return line;
+  }
 
   async function shareGameResult() {
     const game = latestGame;
     if (!game || !game.gameOver) return;
     const won = game.winner === myPlayerId;
-    const line = resultShareText(game);
+    const line = seasonalShareText(game);
     const link = resultShareLink();
     if (await appShareSheet(line, link)) {
       logAnalytics('result_shared', { method: 'share', won });
@@ -10988,8 +11101,12 @@
     });
     document.getElementById('overlay-round-result').classList.add('hidden');
     // v2: the trophy is a 3D picture above the title now, so no 🏆 in it.
-    document.getElementById('gameover-title').textContent = isDiwali()
-      ? (game.winner === myPlayerId ? 'Diwali champion: You! 🪔' : `Diwali champion: ${playerName(game.winner)}! 🪔`)
+    // Festival days crown a "champion" instead (Diwali, Christmas, New Year).
+    const champ = isDiwali() ? ['Diwali champion', ' 🪔']
+      : holidayPhase() === 'xmas' ? ['Christmas champion', ' 🎄']
+        : holidayPhase() === 'newyear' ? ['New Year champion', ' 🎉'] : null;
+    document.getElementById('gameover-title').textContent = champ
+      ? (game.winner === myPlayerId ? `${champ[0]}: You!${champ[1]}` : `${champ[0]}: ${playerName(game.winner)}!${champ[1]}`)
       : (game.winner === myPlayerId ? 'You win!' : `${playerName(game.winner)} wins!`);
     const body = document.getElementById('gameover-body');
     body.innerHTML = '';
@@ -12680,9 +12797,32 @@
     chainTake: ['{A} picks up {N}. That pataka hurt!', 'Boom! {A} takes the +{N}'],
     finalTwo: ['Final two! {A} vs {B}: a Diwali showdown'],
   };
+  // Christmas / New Year: a +2 is a "gift" at Christmas and a cracker at
+  // New Year. Words only -- no timing or sound changes, so play is untouched.
+  // Kept light-hearted and never about a player's skill or person.
+  var CM_LINES_HOLIDAY = {
+    xmas: {
+      chainStart: ['{A} sends {T} a +2 gift 🎁', 'Ho ho ho! +2 for {T}'],
+      chainStartByMe: ['You wrapped a +2 gift for {T} 🎁'],
+      chainStartAtMe: ['{A} sent you a +2 gift 🎁'],
+      chainStack: ['Bigger gift! {T} now faces +{N}', 'Gifts are piling up: +{N} for {T}'],
+      chainTake: ['{A} unwraps {N} cards 🎁', '{A} takes the +{N}. Merry Christmas!'],
+      finalTwo: ['Final two! {A} vs {B}: a Christmas showdown'],
+    },
+    newyear: {
+      chainStart: ['{A} pops a cracker! +2 for {T} 🎉', 'Party popper! {T} must answer'],
+      chainStartByMe: ['Your cracker pops at {T}! 🎉'],
+      chainStartAtMe: ['{A} pops a cracker at you! 🎉'],
+      chainStack: ['Countdown is on: +{N} for {T}', 'Double the party! {T} now faces +{N}'],
+      chainTake: ['{A} picks up {N}. New year, new cards!', '{A} takes the +{N} 🎉'],
+      finalTwo: ['Final two! {A} vs {B}: last showdown of the year'],
+    },
+  };
   function cmLine(key, vals) {
     if (!CM_PUBLIC[key] && !cbWatching()) return '';
-    const festive = typeof isDiwali === 'function' && isDiwali() && CM_LINES_DIWALI[key];
+    const hol = typeof holidayPhase === 'function' ? holidayPhase() : '';
+    const festive = (typeof isDiwali === 'function' && isDiwali() && CM_LINES_DIWALI[key])
+      || (hol && CM_LINES_HOLIDAY[hol] && CM_LINES_HOLIDAY[hol][key]);
     const list = festive || CM_LINES[key] || [];
     if (!list.length) return '';
     let i = Math.floor(Math.random() * list.length);
