@@ -93,10 +93,9 @@ Date-switched themes, by the date in India, so they turn off with no second uplo
   look for both: artwork and night layers in `public/holiday.js`, styles in the last section
   of `public/style.css`, pictures (Fluent Emoji, MIT) in `public/holiday/` -- sources in
   `ASSET-CREDITS.md`.
-- **Admin test first**: `HOLIDAY_FOR_EVERYONE` (in `holidayPhase()` AND the early copy in the
-  `<head>` of `public/index.html`) is false, so the dates alone show nothing. Admins turn it
-  on for their own phone from the profile menu ("Holiday theme (test)": Off / Christmas /
-  New Year, stored as `lc_holiday_admin`). To go live for everyone, set both to true.
+- `HOLIDAY_FOR_EVERYONE` (in `holidayPhase()` AND the early copy in the `<head>` of
+  `public/index.html`) is true: everyone gets it on the dates. The admin test switch was
+  removed from the profile menu in Dec 2026.
 
 Each theme has an early copy of its check in the `<head>` of `public/index.html` so the splash
 is themed from the first frame -- change both places together. Preview links:
