@@ -82,11 +82,14 @@
       r += '<rect x="' + (w / 2 - 4) + '" y="-11" width="8" height="11" fill="#2b1d16"/>';
       return r + '</g>';
     };
-    return '<svg class="hx-village" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
-      + '<defs><linearGradient id="hxMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8fb8"/><stop offset="1" stop-color="#3b5a86"/></linearGradient>'
+    // On a phone the middle 400 units fill the screen as before. On a wide
+    // screen (a computer) the village carries on to both sides as mirrored
+    // copies, so it is no longer blown up until only the doors show.
+    var defs = '<defs><linearGradient id="hxMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8fb8"/><stop offset="1" stop-color="#3b5a86"/></linearGradient>'
       + '<linearGradient id="hxHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbe8f5"/><stop offset="1" stop-color="#a9c2dc"/></linearGradient>'
       + '<linearGradient id="hxBank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3e3f1"/></linearGradient>'
-      + '<radialGradient id="hxLamp"><stop offset="0" stop-color="rgba(255,214,140,.75)"/><stop offset="1" stop-color="rgba(255,214,140,0)"/></radialGradient></defs>'
+      + '<radialGradient id="hxLamp"><stop offset="0" stop-color="rgba(255,214,140,.75)"/><stop offset="1" stop-color="rgba(255,214,140,0)"/></radialGradient></defs>';
+    var scene = ''
       // far mountains with snowy tops
       + '<path d="M0 120 L40 82 L70 104 L112 60 L150 98 L186 72 L230 108 L270 66 L314 100 L352 76 L400 106 L400 230 L0 230 Z" fill="url(#hxMt)" opacity=".75"/>'
       + '<path d="M112 60 L124 72 L116 70 L110 76 L104 70 L100 72 Z M270 66 L282 78 L274 76 L268 82 L262 76 L258 78 Z M40 82 L50 92 L42 90 L36 94 Z M352 76 L362 86 L354 84 L348 88 Z" fill="#eef5fc" opacity=".9"/>'
@@ -100,8 +103,10 @@
       + '<path d="M0 182 Q60 168 120 180 Q200 192 270 178 Q340 166 400 180 L400 230 L0 230 Z" fill="url(#hxBank)"/>'
       // lamp post with a glow
       + '<circle cx="238" cy="160" r="22" fill="url(#hxLamp)"/>'
-      + '<rect x="236.5" y="160" width="3" height="28" fill="#1f2a3a"/><rect x="232" y="154" width="12" height="8" rx="2" fill="#1f2a3a"/><rect x="234" y="156" width="8" height="5" fill="#ffe3a3"/>'
-      + '</svg>';
+      + '<rect x="236.5" y="160" width="3" height="28" fill="#1f2a3a"/><rect x="232" y="154" width="12" height="8" rx="2" fill="#1f2a3a"/><rect x="234" y="156" width="8" height="5" fill="#ffe3a3"/>';
+    return '<svg class="hx-village" viewBox="-400 0 1200 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+      + defs + '<g transform="scale(-1,1)">' + scene + '</g>' + scene
+      + '<g transform="translate(800,0) scale(-1,1)">' + scene + '</g></svg>';
   };
 
   // Hats for the seats (CSS background images): Santa's hat, a party hat.
