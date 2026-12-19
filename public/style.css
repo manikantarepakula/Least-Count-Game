@@ -7542,7 +7542,14 @@ html.holiday .ih-year {
   color: #f2c14e; text-shadow: 0 0 22px rgba(242,193,78,0.6);
   opacity: 0; animation: introWordmarkIn 0.6s ease forwards; animation-delay: 0.75s;
 }
-html.xmas .ih-ny, html.newyear .ih-xmas { display: none; }
+/* Both greetings on the splash, all season: the one for now is the big one
+   (Merry Christmas until 26 Dec, Happy New Year from 27 Dec), the other
+   sits under it, smaller. */
+html.xmas .ih-title.ih-ny, html.newyear .ih-title.ih-xmas { font-size: 36px; animation-delay: 0.65s; }
+html.holiday .ih-year { font-size: 40px; letter-spacing: 7px; }
+html.newyear .ih-title.ih-xmas { order: 2; }
+html.newyear .ih-title.ih-ny { order: 1; }
+html.newyear .ih-year { order: 3; }
 html.holiday .ih-snow { position: fixed; inset: 0; pointer-events: none; }
 html.holiday .ih-snow i {
   position: absolute; top: -10px; border-radius: 50%; background: #fff; opacity: 0.9;
