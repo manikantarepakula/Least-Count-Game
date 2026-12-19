@@ -50,6 +50,14 @@
   // A function declaration reading only the URL, storage and the clock, for
   // the same reason as isDiwali().
   // ------------------------------------------------------------------
+  //
+  // ADMIN TEST FIRST (Dec 2026): while HOLIDAY_FOR_EVERYONE is false, the
+  // dates alone turn nothing on -- only an admin sees the theme, after
+  // choosing it under "Holiday theme (test)" in the profile menu (kept in
+  // this phone's storage as lc_holiday_admin, see checkAdminButton), or
+  // anyone with the ?theme= preview link. Setting it to true -- here AND in
+  // the early copy in index.html -- shows it to everyone on the dates.
+  const HOLIDAY_FOR_EVERYONE = false;
   function holidayPhase() {
     try {
       const q = new URLSearchParams(window.location.search).get('theme');
@@ -59,7 +67,10 @@
       const p = sessionStorage.getItem('lc_theme_preview');
       if (p === 'xmas' || p === 'newyear') return p;
       if (p === 'diwali') return '';
+      const a = localStorage.getItem('lc_holiday_admin');
+      if (a === 'xmas' || a === 'newyear') return a;
     } catch (e) { /* no storage: the dates alone decide */ }
+    if (!HOLIDAY_FOR_EVERYONE) return '';
     const ist = new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10);
     if (ist >= '2026-12-19' && ist <= '2026-12-26') return 'xmas';
     if (ist >= '2026-12-27' && ist <= '2027-01-02') return 'newyear';
@@ -4574,22 +4585,17 @@
     // The picture: Santa, the tree, gifts, the cake and a snowman under the
     // moon (Christmas); 2027 over a city under fireworks, balloons, the clock
     // and a New Year cake (New Year). Drawn in holiday.js.
-    // Christmas is a snowy night across the whole screen (holiday.js), so its
-    // panel is only the countdown and the invite, in frosted glass.
-    let scene = '';
-    if (hol === 'xmas') box.classList.add('hh-slim');
-    else {
-      try { scene = window.LCHoliday ? window.LCHoliday.art('nyScene') : ''; } catch (e) { scene = ''; }
-    }
-    const title = hol === 'xmas' ? 'Merry Christmas' : 'Happy New Year';
-    const line = hol === 'xmas'
-      ? 'Holidays are for cards. Get the whole gang on one table.'
-      : 'Ring in 2027 with a win. One last table with your people.';
-    const btn = hol === 'xmas' ? '🎄 Invite friends for a Christmas game' : '🎉 Invite friends to play';
-    box.innerHTML = scene
-      + (hol === 'xmas' ? '' : '<h3 class="hh-title">' + title + '</h3>')
+    // The night itself is behind the whole screen (holiday.js); the panel is
+    // the season's pictures (Fluent Emoji, public/holiday/), the countdown
+    // and one invite button.
+    const pic = (n, c) => '<img class="hx-pic ' + (c || '') + '" src="holiday/' + n + '.webp" alt="" draggable="false">';
+    const art = hol === 'xmas'
+      ? pic('christmas-tree') + pic('santa-claus', 'hh-main') + pic('wrapped-gift')
+      : pic('balloon') + pic('party-face', 'hh-main') + pic('cake');
+    const btn = hol === 'xmas' ? '🎄 Invite friends for a Christmas game' : '🎉 Invite friends for a New Year game';
+    box.innerHTML = '<div class="hh-art" aria-hidden="true">' + art + '</div>'
+      + (hol === 'newyear' ? '<div class="hh-year" aria-hidden="true">2027</div>' : '')
       + '<p class="hh-count" id="hh-count"></p>'
-      + '<p class="hh-line">' + line + '</p>'
       + '<button id="btn-holiday-invite" class="primary hh-btn" type="button">' + btn + '</button>';
     modes.insertAdjacentElement('afterend', box);
     // Same path as the Diwali button: Play with Friends -> Create Room, then
@@ -6963,6 +6969,25 @@
       tut.textContent = 'New tutorial (test)';
       tut.onclick = () => { if (typeof closeProfileMenu === 'function') closeProfileMenu(); startTutorialV2(); };
       if (close && close.parentNode) close.parentNode.insertBefore(tut, close);
+      // The Christmas / New Year theme, on test (Dec 2026): admins switch it
+      // on for this phone only -- Off, Christmas, New Year -- and the app
+      // reloads to show it. Players see nothing until HOLIDAY_FOR_EVERYONE.
+      const hol = document.createElement('button');
+      hol.id = 'btn-admin-holiday';
+      hol.type = 'button';
+      hol.className = 'secondary profile-stats-btn';
+      const holNow = () => { try { return localStorage.getItem('lc_holiday_admin') || ''; } catch (e) { return ''; } };
+      const holName = { '': 'Off', xmas: 'Christmas', newyear: 'New Year' };
+      hol.textContent = 'Holiday theme (test): ' + holName[holNow()];
+      hol.onclick = () => {
+        const next = { '': 'xmas', xmas: 'newyear', newyear: '' }[holNow()];
+        try {
+          if (next) localStorage.setItem('lc_holiday_admin', next); else localStorage.removeItem('lc_holiday_admin');
+          sessionStorage.removeItem('lc_theme_preview');
+        } catch (e) { /* nothing to switch */ }
+        window.location.reload();
+      };
+      if (close && close.parentNode) close.parentNode.insertBefore(hol, close);
     });
   }
   function closeProfileMenu() {

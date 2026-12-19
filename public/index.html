@@ -35,15 +35,21 @@
 </script>
 <!-- Christmas (19-26 Dec 2026) and New Year (27 Dec 2026 - 2 Jan 2027): the
      early copy of holidayPhase() in app.js, for the same reason as Diwali's.
-     ?theme=xmas / ?theme=newyear preview it; ?theme=off clears. -->
+     ?theme=xmas / ?theme=newyear preview it; ?theme=off clears. While
+     HOLIDAY_FOR_EVERYONE is false only an admin who turned it on in the
+     profile menu sees it -- keep this in step with app.js. -->
 <script>
   (function () {
+    var HOLIDAY_FOR_EVERYONE = false;
     try {
       var q = new URLSearchParams(location.search).get('theme');
       var p = (q === 'xmas' || q === 'newyear') ? q
         : (q === 'off' || q === 'diwali' ? '' : sessionStorage.getItem('lc_theme_preview'));
+      var a = localStorage.getItem('lc_holiday_admin');
       if (p !== 'xmas' && p !== 'newyear') {
         if (p === 'diwali' || q === 'diwali') p = '';
+        else if (a === 'xmas' || a === 'newyear') p = a;
+        else if (!HOLIDAY_FOR_EVERYONE) p = '';
         else {
           var ist = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
           p = (ist >= '2026-12-19' && ist <= '2026-12-26') ? 'xmas'
@@ -219,7 +225,7 @@
      server.js) can never pair the new markup with the old styles or code.
      The same ?v= is on app.js at the bottom of this file. -->
 
-<link rel="stylesheet" href="style.css?v=holiday-2026-12-19c" />
+<link rel="stylesheet" href="style.css?v=holiday-2026-12-19d" />
 <!-- The 3D icons are inside style.css now (Oct 2026), at the end, broken into
      short lines: as a stylesheet of their own (home-art.css) their very long
      lines did not survive copy-and-paste into GitHub. home-art.css is no
@@ -412,7 +418,7 @@
 <!-- Christmas / New Year artwork (holiday.js): runs here, not deferred, so
      the splash scene above is drawn for its first frame. Does nothing on
      other days. -->
-<script src="holiday.js?v=holiday-2026-12-19c"></script>
+<script src="holiday.js?v=holiday-2026-12-19d"></script>
 
 <div id="screen-landing" class="screen active">
   <div class="landing-topbar">
@@ -1678,7 +1684,7 @@
 <script type="module" src="firebase-init.js"></script>
 <script src="admob-init.js?v=analytics-2026-11-22" defer></script>
 <script type="module" src="revenuecat-init.js"></script>
-<script src="app.js?v=holiday-2026-12-19c" defer></script>
+<script src="app.js?v=holiday-2026-12-19d" defer></script>
 <!-- Fit-to-screen (Oct 2026). Runs after app.js (defer keeps the order) and
      only reads/sets layout: it picks how tight each screen's spacing needs
      to be so the whole screen fits the phone it is on. See the top of the
