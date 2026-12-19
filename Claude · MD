@@ -79,6 +79,12 @@ In-app Play rating (Dec 2026): `maybeAskForReview()` in `public/app.js` calls
 (8.x for Capacitor 8). That plugin has to be in the Android build; without it the check
 `isPluginAvailable('InAppReview')` is false and nothing happens.
 
+Shared result cards (Dec 2026): "Share result" draws the result picture with
+`public/result-card.js`, sends it on the `result_card` socket event, and shares a
+`/r/<id>` link whose Open Graph preview is that picture (`game/resultCards.js`, kept in
+memory, 150 cards, 7 days). In the app, attaching the picture itself needs
+`@capacitor/filesystem` in the Android build; without it the link preview carries it.
+
 App Links verification is served from an explicit route in `server.js`, not as a file under
 `public/.well-known/`, because `express.static` ignores dotfiles. The fingerprint there is the
 Play *app signing* key, not the upload key.

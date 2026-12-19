@@ -1,6 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const ResultCards = require('./game/resultCards');
 const express = require('express');
 const compression = require('compression');
 const http = require('http');
@@ -261,6 +262,36 @@ app.get('/healthz', (req, res) => {
     // Something core is broken -- let Render restart us.
     res.status(500).json({ ok: false });
   }
+});
+
+// ---------------------------------------------------------------------------
+// Shared result cards (Dec 2026): /r/<id> is the link "Share result" sends,
+// and /r/<id>.jpg its picture. See game/resultCards.js for why and what is
+// trusted. An id this process doesn't know (expired, or from before a
+// restart) just goes to the home page.
+// ---------------------------------------------------------------------------
+const resultCards = ResultCards.createStore();
+const shareKeyOfGame = new WeakMap();   // finished game -> random key for its cards
+
+function publicOrigin(req) {
+  // Render terminates TLS and forwards the scheme; locally it is plain http.
+  const proto = req.headers['x-forwarded-proto'] === 'https' ? 'https' : req.protocol;
+  return `${proto}://${req.get('host')}`;
+}
+
+app.get('/r/:id.jpg', (req, res) => {
+  const card = resultCards.get(req.params.id);
+  if (!card) return res.status(404).end();
+  res.set('Content-Type', 'image/jpeg');
+  res.set('Cache-Control', 'public, max-age=604800, immutable');
+  res.send(card.image);
+});
+
+app.get('/r/:id', (req, res) => {
+  const card = resultCards.get(req.params.id);
+  if (!card) return res.redirect(302, '/');
+  res.set('Cache-Control', 'public, max-age=600');
+  res.type('html').send(ResultCards.renderSharePage(card, req.params.id, publicOrigin(req)));
 });
 
 app.use(express.static(path.join(__dirname, 'public'), {
@@ -1804,6 +1835,8 @@ const RATE_LIMITS = {
   // "I'll leave when this round ends" and "Stay" -- a person toggles it once
   // or twice a round at most.
   announce_leave: { max: 6, windowMs: 30000 },
+  // Share result: one picture per press, and nobody presses it this often.
+  result_card: { max: 6, windowMs: 60000 },
 };
 const rateBuckets = new Map(); // socket.id -> { [eventName]: number[] recent timestamps }
 
@@ -5549,6 +5582,38 @@ io.on('connection', (socket) => {
       room.lastRatingUpdate = null;
       broadcastRoom(room);
       ack && ack({ ok: true });
+    } catch (e) {
+      ack && ack({ ok: false, error: e.message });
+    }
+  });
+
+  // Share result (Dec 2026): the phone sends the picture it drew of the
+  // finished game, and gets back the /r/<id> link to share. Only a player
+  // seated at a table whose game has ended may send one, and the words on the
+  // preview come from this server's copy of the game (game/resultCards.js).
+  socket.on('result_card', ({ roomCode, image } = {}, ack) => {
+    try {
+      if (isRateLimited(socket, 'result_card')) throw new Error('Too many shares too quickly. Please wait a moment.');
+      const room = rooms.get(roomCode);
+      const entry = socketIndex.get(socket.id);
+      if (!room || !entry || entry.roomCode !== room.code || !room.players.has(entry.playerId)) {
+        throw new Error('Not at this table.');
+      }
+      const game = room.game;
+      if (!game || !game.gameOver) throw new Error('The game has not finished.');
+      const buf = ResultCards.decodeJpeg(image);
+      if (!buf) throw new Error('Could not use that picture.');
+      let gameKey = shareKeyOfGame.get(game);
+      if (!gameKey) { gameKey = crypto.randomBytes(6).toString('hex'); shareKeyOfGame.set(game, gameKey); }
+      const nameOf = (pid) => (room.players.get(pid) ? room.players.get(pid).name : 'Player');
+      const words = ResultCards.describeResult(game, nameOf, entry.playerId);
+      const id = resultCards.put(`${gameKey}:${entry.playerId}`, {
+        image: buf,
+        title: words.title,
+        description: words.description,
+        target: room.groupCode ? `/?g=${encodeURIComponent(room.groupCode)}` : '/',
+      });
+      ack && ack({ ok: true, id });
     } catch (e) {
       ack && ack({ ok: false, error: e.message });
     }

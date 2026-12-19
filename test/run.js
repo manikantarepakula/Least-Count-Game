@@ -860,6 +860,62 @@ check('an all-bot game plays itself to completion without ever throwing', () => 
   assert.ok(g.winner);
 });
 
+// --- Shared result cards (game/resultCards.js) ---
+const ResultCards = require('../game/resultCards');
+
+check('result card words come from the game: winner, place, players, rounds', () => {
+  const fake = {
+    winner: 'a',
+    roundHistory: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    standings: () => [{ playerId: 'a', place: 1 }, { playerId: 'b', place: 2 }, { playerId: 'c', place: 3 }],
+  };
+  const names = { a: 'Mani', b: 'Ravi', c: 'Sita' };
+  const w = ResultCards.describeResult(fake, (id) => names[id], 'a');
+  assert.strictEqual(w.title, 'Mani won at Least Count!');
+  assert.ok(w.description.startsWith('3 players · 9 rounds.'));
+  const l = ResultCards.describeResult(fake, (id) => names[id], 'c');
+  assert.strictEqual(l.title, 'Sita finished 3rd of 3 at Least Count');
+  // Markup in a name never reaches the page.
+  const h = ResultCards.describeResult(fake, () => '<b>x</b>', 'a');
+  assert.ok(!/[<>]/.test(h.title));
+});
+
+check('result card pictures: JPEG only, size-capped', () => {
+  const jpeg = Buffer.alloc(5000, 1); jpeg[0] = 0xff; jpeg[1] = 0xd8; jpeg[2] = 0xff;
+  assert.ok(ResultCards.decodeJpeg('data:image/jpeg;base64,' + jpeg.toString('base64')));
+  const png = Buffer.alloc(5000, 1); png[0] = 0x89;
+  assert.strictEqual(ResultCards.decodeJpeg('data:image/jpeg;base64,' + png.toString('base64')), null);
+  assert.strictEqual(ResultCards.decodeJpeg('data:image/png;base64,' + jpeg.toString('base64')), null);
+  const huge = Buffer.alloc(ResultCards.MAX_IMAGE_BYTES + 10, 1); huge[0] = 0xff; huge[1] = 0xd8; huge[2] = 0xff;
+  assert.strictEqual(ResultCards.decodeJpeg('data:image/jpeg;base64,' + huge.toString('base64')), null);
+  assert.strictEqual(ResultCards.decodeJpeg(null), null);
+});
+
+check('result card store: same player + game reuses one link; capped; expires', () => {
+  let t = 0;
+  const store = ResultCards.createStore({ maxCards: 3, ttlMs: 1000, now: () => t });
+  const id1 = store.put('g1:a', { image: Buffer.from('1'), title: 'x', description: 'y', target: '/' });
+  const id1b = store.put('g1:a', { image: Buffer.from('2'), title: 'x', description: 'y', target: '/' });
+  assert.strictEqual(id1, id1b);
+  assert.strictEqual(store.get(id1).image.toString(), '2');
+  store.put('g1:b', { image: Buffer.from('3') });
+  store.put('g1:c', { image: Buffer.from('4') });
+  store.put('g1:d', { image: Buffer.from('5') });
+  assert.strictEqual(store.size(), 3);
+  assert.strictEqual(store.get(id1), null, 'the oldest card makes room');
+  const id2 = store.put('g2:a', { image: Buffer.from('6') });
+  t = 2000;
+  assert.strictEqual(store.get(id2), null, 'an old card is forgotten');
+});
+
+check('result card page: preview tags point at the picture, escaped', () => {
+  const html = ResultCards.renderSharePage({ title: 'A & "B"', description: 'd', target: '/?g=ABC' }, 'xyz', 'https://example.test');
+  assert.ok(html.includes('<meta property="og:image" content="https://example.test/r/xyz.jpg" />'));
+  assert.ok(html.includes('A &amp; &quot;B&quot;'));
+  assert.ok(html.includes('location.replace("https://example.test/?g=ABC")'));
+  assert.ok(!/http-equiv="refresh"/.test(html));
+});
+
 console.log(`\n${passed} test(s) passed.`);
 if (process.exitCode) console.log('SOME TESTS FAILED');
 else console.log('ALL TESTS PASSED');
